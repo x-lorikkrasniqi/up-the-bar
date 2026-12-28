@@ -1,7 +1,14 @@
-import { dayOf } from '../logic/dates'
+import { dayOf, noonOf } from '../logic/dates'
+import { addEasyWeek, easyOn, endEasyWeek, matchEasy } from '../logic/easy'
 import { LIBRARY } from '../logic/library'
-import { hasSetsLeft, moveLater, newItem, openSession, planItems } from '../logic/session'
-import type { Exercise, Item, Rest, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
+import { startPlan, type Plan } from '../logic/plans'
+import {
+  answerMissed, coversDay, withMissed, withoutWorkout, type MissedQuestion,
+} from '../logic/schedule'
+import {
+  hasSetsLeft, moveLater, newItem, openSession, planItems, type PastSet,
+} from '../logic/session'
+import type { Data, EasyWeek, Exercise, Item, Rest, Schedule, ScheduleKind, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
 import { db } from './db'
 import { readAll, refresh } from './store'
 
@@ -25,7 +32,7 @@ async function write(work: () => Promise<void>) {
   await refresh()
 }
 
-function build(workoutId: string | null, name: string, items: Omit<Item, 'id'>[], exerciseId?: string): Session {
+function build(workoutId: string | null, name: string, items: Omit<Item, 'id'>[], easy: boolean, exerciseId?: string): Session {
   const now = Date.now()
   const all = items.map((item) => ({ ...item, id: newId() }))
   return {
@@ -35,7 +42,7 @@ function build(workoutId: string | null, name: string, items: Omit<Item, 'id'>[]
     date: dayOf(now),
     startedAt: now,
     finishedAt: null,
-    easy: false,
+    easy,
     items: all,
     current: (all.find((item) => item.exerciseId === exerciseId) ?? all[0])!.id,
     rest: null,
@@ -47,15 +54,18 @@ function keepStorage() {
   void navigator.storage?.persist?.().catch(() => false)
 }
 
-/** Starts a workout from the plan. When one is already open, that one stays. */
-export async function startWorkout(workoutId: string, exerciseId?: string) {
+/** Starts a workout from the plan. When one is already open, that one stays. `back` starts lighter after a break. */
+export async function startWorkout(workoutId: string, exerciseId?: string, back = false) {
   keepStorage()
   await write(async () => {
     const data = await readAll()
     const workout = data.workouts.find((one) => one.id === workoutId)
-    const items = planItems(data, workoutId)
+    const easy = easyOn(data, dayOf(Date.now())) !== undefined
+    const items = planItems(data, workoutId, easy)
     if (openSession(data) || !workout || items.length === 0) return
-    await db.sessions.add(build(workoutId, workout.name, items, exerciseId))
+    const session = build(workoutId, workout.name, items, easy, exerciseId)
+    const covers = coversDay(data, session.date, session.date, workoutId)
+    await db.sessions.add({ ...session, ...(covers && { covers }), ...(back && !easy && { back }) })
   })
 }
 
@@ -64,15 +74,16 @@ export async function startEmptyWorkout(exerciseIds: string[]) {
   await write(async () => {
     await ensureExercises(exerciseIds)
     const data = await readAll()
-    const items = itemsFor(data, exerciseIds, null)
-    if (!openSession(data) && items.length > 0) await db.sessions.add(build(null, 'Empty workout', items))
+    const easy = easyOn(data, dayOf(Date.now())) !== undefined
+    const items = itemsFor(data, exerciseIds, null, easy)
+    if (!openSession(data) && items.length > 0) await db.sessions.add(build(null, 'Empty workout', items, easy))
   })
 }
 
-function itemsFor(data: Awaited<ReturnType<typeof readAll>>, exerciseIds: string[], workoutId: string | null) {
+function itemsFor(data: Data, exerciseIds: string[], workoutId: string | null, easy: boolean) {
   return exerciseIds.flatMap((id) => {
     const exercise = data.exercises.find((one) => one.id === id)
-    return exercise ? [newItem(data, exercise, workoutId, 3)] : []
+    return exercise ? [newItem(data, exercise, workoutId, 3, exercise, easy)] : []
   })
 }
 
@@ -82,7 +93,7 @@ export async function addToSession(exerciseIds: string[]) {
     const data = await readAll()
     const session = openSession(data)
     if (!session) return
-    const fresh = itemsFor(data, exerciseIds, session.workoutId)
+    const fresh = itemsFor(data, exerciseIds, session.workoutId, session.easy)
       .filter((item) => !session.items.some((old) => old.exerciseId === item.exerciseId))
       .map((item) => ({ ...item, id: newId() }))
     if (fresh.length === 0) return
@@ -102,7 +113,7 @@ export async function swapExercise(exerciseId: string) {
     if (session.items.some((item) => item.exerciseId === exerciseId)) return
     const old = session.items[index]!
     const done = data.sets.filter((set) => set.itemId === old.id).length
-    const item = { ...newItem(data, exercise, session.workoutId, old.base), id: newId() }
+    const item = { ...newItem(data, exercise, session.workoutId, old.base, exercise, session.easy), id: newId() }
     const items = [...session.items]
     if (done > 0) items.splice(index, 1, { ...old, sets: done }, item)
     else items.splice(index, 1, item)
@@ -229,11 +240,132 @@ export async function deleteExercise(id: string) {
   })
 }
 
-export async function saveWorkout(id: string, name: string, rows: WorkoutExercise[]) {
-  await db.transaction('rw', db.exercises, db.workouts, db.workoutExercises, async () => {
+/** Saves a new or changed workout. During the setup, the first own workout also brings the schedule. */
+export async function saveWorkout(id: string, name: string, rows: WorkoutExercise[], schedule?: Schedule) {
+  await write(async () => {
     await ensureExercises(rows.map((row) => row.exerciseId))
-    await db.workouts.update(id, { name })
+    const others = await db.workouts.toArray()
+    const order = others.find((one) => one.id === id)?.order ?? Math.max(-1, ...others.map((one) => one.order)) + 1
+    await db.workouts.put({ id, name, order })
     await db.workoutExercises.where('workoutId').equals(id).delete()
-    await db.workoutExercises.bulkAdd(rows.map((row, order) => ({ ...row, order })))
+    await db.workoutExercises.bulkAdd(rows.map((row, i) => ({ ...row, workoutId: id, order: i })))
+    if (schedule) await db.schedule.put(schedule)
+  })
+}
+
+/** It leaves the plan. The sessions that were done stay. */
+export async function deleteWorkout(id: string) {
+  await write(async () => {
+    const data = await readAll()
+    if (data.schedule) {
+      const schedule = withMissed(data, dayOf(Date.now()), data.schedule)
+      await db.schedule.put(withoutWorkout(schedule, id))
+    }
+    await db.workouts.delete(id)
+    await db.workoutExercises.where('workoutId').equals(id).delete()
+  })
+}
+
+/** Remembers which days were missed under the old plan before it changes. */
+export async function saveSchedule(schedule: Schedule) {
+  await write(async () => {
+    await db.schedule.put(withMissed(await readAll(), dayOf(Date.now()), schedule))
+  })
+}
+
+export async function saveMissedAnswer(question: MissedQuestion, answer: 'skip' | 'later' | 'moved') {
+  await write(async () => {
+    const data = await readAll()
+    if (data.schedule) await db.schedule.put(answerMissed(data, dayOf(Date.now()), question, answer))
+  })
+}
+
+// Easy week
+
+async function changeEasyWeeks(change: (weeks: EasyWeek[], today: string) => EasyWeek[]) {
+  await write(async () => {
+    const weeks = change((await readAll()).easyWeeks, dayOf(Date.now()))
+    await db.easyWeeks.clear()
+    await db.easyWeeks.bulkAdd(weeks)
+    const open = matchEasy(await readAll())
+    if (open) await db.sessions.update(open.id, open.change)
+  })
+}
+
+/** From today or from a later day. */
+export const startEasyWeek = (start: string) => changeEasyWeeks((weeks, today) => addEasyWeek(weeks, newId(), start, today))
+
+/** Ends it early, or cancels the planned one. */
+export const stopEasyWeek = () => changeEasyWeeks(endEasyWeek)
+
+export const hideEasyQuestion = () => saveSettings({ easyHidden: dayOf(Date.now()) })
+
+export const remindEasyWeek = (weeks: number | null) =>
+  saveSettings({ easyReminder: weeks === null ? null : { weeks, since: dayOf(Date.now()) } })
+
+// Old workouts
+
+interface PastItem {
+  itemId: string
+  exerciseId: string
+  sets: PastSet[]
+}
+
+const rowsOf = (sessionId: string, items: PastItem[], startedAt: number): SetRow[] => {
+  let last = Math.max(startedAt, ...items.flatMap((item) => item.sets.map((set) => set.at ?? 0)))
+  return items.flatMap(({ itemId, exerciseId, sets }) =>
+    sets.map(({ weight, unit, reps, at }, index) => ({
+      id: `${itemId}:${index}`, sessionId, itemId, exerciseId, index, weight, unit, reps, at: at ?? ++last,
+    })),
+  )
+}
+
+/** Saves the sets of an old workout. Goals and records follow by themselves. */
+export async function savePastSets(sessionId: string, items: PastItem[]) {
+  await write(async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) return
+    await db.sets.where('sessionId').equals(sessionId).delete()
+    await db.sets.bulkAdd(rowsOf(sessionId, items, session.startedAt))
+  })
+}
+
+/** Adds a workout that was forgotten. The time is noon, and start and end are the same: nobody knows them. */
+export async function addPastWorkout(workoutId: string, day: string, items: { item: Omit<Item, 'id'>; done: PastSet[] }[]) {
+  await write(async () => {
+    const data = await readAll()
+    const workout = data.workouts.find((one) => one.id === workoutId)
+    if (!workout) return
+    const id = newId()
+    const at = noonOf(day)
+    const all = items.map(({ item, done }) => ({ item: { ...item, id: newId() }, done }))
+    const covers = coversDay(data, dayOf(Date.now()), day, workoutId)
+    await db.sessions.add({
+      id, workoutId, name: workout.name, date: day, startedAt: at, finishedAt: at,
+      easy: easyOn(data, day) !== undefined,
+      items: all.map(({ item }) => item), current: all[0]!.item.id, rest: null, ...(covers && { covers }),
+    })
+    const past = all.map(({ item, done }) => ({ itemId: item.id, exerciseId: item.exerciseId, sets: done }))
+    await db.sets.bulkAdd(rowsOf(id, past, at))
+  })
+}
+
+export async function deleteSession(id: string) {
+  await write(async () => {
+    await db.sets.where('sessionId').equals(id).delete()
+    await db.sessions.delete(id)
+  })
+}
+
+/** The end of the setup with a ready-made plan. */
+export async function beginPlan(plan: Plan, kind: ScheduleKind, days: number[], unit: Unit) {
+  keepStorage()
+  await write(async () => {
+    const start = startPlan(plan, kind, days, dayOf(Date.now()))
+    await saveSettings({ unit })
+    await db.exercises.bulkPut(start.exercises)
+    await db.workouts.bulkPut(start.workouts)
+    await db.workoutExercises.bulkPut(start.workoutExercises)
+    await db.schedule.put(start.schedule)
   })
 }

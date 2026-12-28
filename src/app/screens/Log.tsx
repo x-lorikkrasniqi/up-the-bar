@@ -4,6 +4,7 @@ import {
 } from '../../db/actions'
 import { coach, restLabel } from '../../logic/coach'
 import { clock } from '../../logic/dates'
+import { easyOn } from '../../logic/easy'
 import { firstRepShown, nextTime, repNumbers, weightIn } from '../../logic/goals'
 import { REPS, WEIGHT } from '../../logic/pad'
 import { platesPerSide } from '../../logic/plates'
@@ -80,7 +81,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const restSeconds = exercise.rest ?? data.settings.rest
   const next = nextItem(data, session, item.id)
   const today = view.sets.length > 0 ? nextTime({ sets: view.sets, base: item.base, stayed: false }, item, unit, gear) : null
-  const words = coach(view, session, active, today)
+  const words = coach(view, session, active, today, easyOn(data, session.date))
 
   const record = flash ? recordsOf(data).get(flash) : undefined
   const recordSet = record && view.sets.find((set) => set.id === flash)
@@ -125,16 +126,16 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const minus = minusWeight(weight, gear)
   const plus = plusWeight(weight, gear)
   const warm = warmUps(weight, gear)
-  const canWarm = !undo && !picked && view.last !== undefined && view.sets.length === 0 && warm.length > 0
+  const canWarm = !view.easy && !undo && !picked && view.last !== undefined && view.sets.length === 0 && warm.length > 0
   const nextView = next && viewOf(data, session, next)
   const restFor = restLabel(view, nextView?.exercise.name)
   // Always about the next set to do, also while an earlier set is open to change it.
   const nextUp = !view.done
     ? `Next: set ${saved.active + 1}, ${inSentence(weightText(saved.weight, unit, gear.equipment))}` +
-      (view.last ? `, goal ${saved.rows[saved.active]!.goal}` : '')
+      (view.last && !view.easy ? `, goal ${saved.rows[saved.active]!.goal}` : '')
     : nextView
       ? `Next: ${inSentence(nextView.exercise.name)}, ${inSentence(weightText(nextView.weight, unit, nextView.gear.equipment))}` +
-        (nextView.last ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
+        (nextView.last && !nextView.easy ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
       : ''
   const index = session.items.indexOf(item)
   const covered = full && rest !== null
@@ -147,7 +148,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
       : { text: 'Finish workout', act: () => void finish() }
 
   return (
-    <main className="log">
+    <main className={view.easy ? 'log log-easy' : 'log'}>
       <div className="log-inside" inert={covered}>
         <PageHead title={exercise.name} back={{ page: 'today' }} backLabel="Leave, your workout stays open">
           <Button kind="quiet" size="small" aria-label={`Exercise ${index + 1} of ${session.items.length}, show all`}
@@ -224,7 +225,8 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
                     numbers={repNumbers(view, last)}
                     first={firstRepShown(goal, view)}
                     goal={goal}
-                    showGoal={view.last !== undefined}
+                    showGoal={view.last !== undefined && !view.easy}
+                    easy={view.easy}
                     last={last}
                     onSave={(reps) => void save(reps)}
                   />

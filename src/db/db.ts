@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
-import type { Exercise, Session, SetRow, Workout, WorkoutExercise } from '../logic/types'
+import { dayOf } from '../logic/dates'
+import { keepTakingTurns } from '../logic/schedule'
+import type { EasyWeek, Exercise, Schedule, Session, SetRow, Workout, WorkoutExercise } from '../logic/types'
 import { isFirstPlan, seedPlan } from './seed'
 
 export interface Setting {
@@ -16,8 +18,10 @@ export const db = new Dexie('up-the-bar') as Dexie & {
   exercises: EntityTable<Exercise, 'id'>
   workouts: EntityTable<Workout, 'id'>
   workoutExercises: EntityTable<WorkoutExercise, 'id'>
+  schedule: EntityTable<Schedule, 'id'>
   sessions: EntityTable<Session, 'id'>
   sets: EntityTable<SetRow, 'id'>
+  easyWeeks: EntityTable<EasyWeek, 'id'>
 }
 
 db.version(1).stores({ settings: 'key' })
@@ -35,8 +39,12 @@ db.version(2)
 // Only the plan changes here. Sessions and sets are never touched.
 db.version(3).stores({}).upgrade(newFullBody)
 
-// A new phone skips the upgrades, so it gets the plan here.
-db.on('populate', addPlan)
+// Whoever has workouts already keeps them, taking turns, and never sees the setup.
+// A new phone skips the upgrades, so it has no schedule and starts with the setup.
+db.version(4).stores({ schedule: 'id' }).upgrade(addSchedule)
+
+// Nothing that is saved changes.
+db.version(5).stores({ easyWeeks: 'id' })
 
 async function addPlan(tx: Transaction) {
   const plan = seedPlan()
@@ -61,4 +69,11 @@ async function newFullBody(tx: Transaction) {
     await workoutExercises.bulkDelete(old.map((row) => row.id))
     await workoutExercises.bulkAdd(rows)
   }
+}
+
+async function addSchedule(tx: Transaction) {
+  const workouts = await tx.table<Workout, string>('workouts').orderBy(':id').toArray()
+  if (workouts.length === 0) return
+  const ids = workouts.sort((a, b) => a.order - b.order).map((workout) => workout.id)
+  await tx.table<Schedule, string>('schedule').add(keepTakingTurns(ids, dayOf(Date.now())))
 }

@@ -1,0 +1,87 @@
+.past-delete {
+  flex: none;
+  padding: 0 4px;
+}
+
+.past > p {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.past section {
+  margin-bottom: 11px;
+}
+
+.past h2 {
+  margin-bottom: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.past-sets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.past-sets button {
+  height: 48px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.past-sets .past-long {
+  font-size: min(15px, 3.6vw);
+}
+
+.past-sets button[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.past-sets .past-add {
+  border: 2px dashed var(--last-time);
+  background: none;
+  font-size: 22px;
+}
+
+.past-panel {
+  flex: none;
+  padding: 12px 16px max(24px, var(--safe-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.past-title {
+  margin-bottom: -4px;
+  font-size: 18px;
+}
+
+.past-title b {
+  min-width: 0;
+  font-weight: 800;
+}
+
+.past-title button {
+  flex: none;
+  height: 44px;
+  padding: 0 4px;
+  font-size: 16px;
+}
+
+.past-line {
+  font-weight: 600;
+}
+
+.past-line output {
+  min-width: 78px;
+}
+
+.past-panel .button {
+  margin-top: 6px;
+}

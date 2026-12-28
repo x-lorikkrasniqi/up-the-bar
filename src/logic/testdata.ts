@@ -1,5 +1,6 @@
 import { LIBRARY } from './library'
 import { PLATES } from './plates'
+import { makeSchedule } from './schedule'
 import type { Data, Item, Session, SetRow, Settings, Unit } from './types'
 import type { Gear } from './weights'
 
@@ -10,6 +11,8 @@ export const settings: Settings = {
   plates: { kg: [...PLATES.kg], lb: [...PLATES.lb] },
   lastExport: null,
   todayChoice: null,
+  easyReminder: null,
+  easyHidden: null,
 }
 
 export const barbell: Gear = { equipment: 'barbell', bar: 20, step: 2.5, plates: PLATES.kg }
@@ -26,8 +29,10 @@ export function plan(): Data {
     exercises: LIBRARY.map((entry) => entry.exercise),
     workouts: [{ id: 'a', name: 'Full body A', order: 0 }, { id: 'b', name: 'Full body B', order: 1 }],
     workoutExercises: [row('a', 'bench-press', 0), row('a', 'pull-ups', 1), row('b', 'bench-press', 0), row('b', 'squat', 1)],
+    schedule: makeSchedule({ kind: 'any', days: [0, 2, 4], workoutIds: ['a', 'b'], today: '2026-12-01' }),
     sessions: [],
     sets: [],
+    easyWeeks: [],
   }
 }
 

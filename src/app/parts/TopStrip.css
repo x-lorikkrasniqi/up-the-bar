@@ -24,6 +24,10 @@
     background-color: var(--mint);
   }
 
+  :root:has(.summary-easy:not(.summary-scrolled)) .top-strip {
+    background-color: var(--easy);
+  }
+
   :root:has(.rest-full-whole) .top-strip {
     background-color: var(--panel);
   }

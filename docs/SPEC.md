@@ -98,11 +98,25 @@ Weeks start on Monday. Use the phone's local date, stored as `YYYY-MM-DD`. Never
 - "Change" on Home changes only today. The plan stays the same.
 - A workout done today counts for today's plan, whichever workout it was. **(default)**
 
+### Done early
+
+"Train today instead" on a rest day counts as done early.
+
+- Fixed days: the next normal day of that workout, within 7 days, becomes a rest day. Home says "Done early on Tuesday", with the right day, and "Train today instead" is still there. All other days stay.
+- That day is never a missed day.
+- Deleting the early workout brings the normal day back. The session remembers the day it stands for, so nothing else has to change.
+- Taking turns and the repeating cycle just go on with the workout after it.
+
 ### Missed day
 
 - Today is a rest day: offer "Do it today" or "Skip it".
 - Today already has a workout: offer the next free day, "Move all back a day", or "Skip it".
 - Goals never change because of a missed day. Ask only about the most recent missed workout.
+- Do not ask when something was trained since, after more than 6 days, before the first workout, or after a long break. **(default)**
+- "Do it today" and adding the forgotten workout take the mark away. After "Skip it" the day stays marked as missed.
+- "Move all back a day" with fixed days ends at the next free day. After that, the normal week goes on. In a cycle, everything after it moves too. Without a free day, a fixed week can only skip.
+- Taking turns: the missed workout is simply the next one, so on a training day there is nothing to ask. "Skip it" goes on with the workout after it.
+- Days before the last change of the plan are not asked about, but they keep their mark in the calendar.
 
 ### Long break
 
@@ -138,7 +152,8 @@ Weeks start on Monday. Use the phone's local date, stored as `YYYY-MM-DD`. Never
 ## Old workouts
 
 - Tap a trained day to change, add or delete a set, or delete the whole workout, after a question.
-- Tap an empty past day to add a workout, filled in from the last one before that day.
+- Tap an empty past day to add a workout, filled in from the last one before that day. It counts like one that was logged on that day.
+- The calendar shows one month. The arrows go back to older months, and one month ahead.
 - Deleting an exercise or a workout from the plan never deletes old sessions.
 
 ## Supplements

@@ -1,6 +1,6 @@
-import { shortDate } from './dates'
+import { addDays, shortDate } from './dates'
 import { weightIn, workingSet, type DoneSet, type Next } from './goals'
-import type { Session } from './types'
+import type { EasyWeek, Session } from './types'
 import { overLast, type View } from './session'
 import { show } from './units'
 import { count, repsText, weightText } from './text'
@@ -21,11 +21,21 @@ export function restLabel(view: Pick<View, 'active' | 'done'>, nextName: string 
 
 const sum = (reps: number[]) => reps.reduce((all, n) => all + n, 0)
 
-/** The big text above the sets. `index` is the set that is open. */
-export function coach(view: View, session: Session, index: number, next: Next | null): Words {
+/** The big text above the sets. `index` is the set that is open, `week` the easy week of this workout. */
+export function coach(view: View, session: Session, index: number, next: Next | null, week?: EasyWeek): Words {
   const { low, high, unit, last, rows } = view
   const equipment = view.gear.equipment
   const editing = index >= 0
+
+  if (view.easy) {
+    if (!editing) return { headline: 'Done. That’s enough today.', subline: 'Your normal goals haven’t changed.' }
+    const headline = `Aim for ${count(low, 'easy rep')}.\nNothing to beat today.`
+    const { normal } = view
+    if (!normal) return { headline, subline: `Pick one you can lift ${low} to ${high} times.` }
+    const at = equipment === 'bodyweight' && normal.weight === 0 ? '' : ` at ${weightText(normal.weight, unit, equipment)}`
+    const until = week ? ` Back on ${shortDate(addDays(week.end, 1))}.` : ''
+    return { headline, subline: `Normal is ${count(normal.sets, 'set')}${at}.${until}` }
+  }
 
   if (!last || !view.next) {
     if (!editing) return { headline: 'First workout saved.', subline: 'Next time you’ll see what to beat.' }
@@ -44,9 +54,13 @@ export function coach(view: View, session: Session, index: number, next: Next | 
     const before = last.sets.map((set) => set.reps)
     const working = workingSet(last.sets)
     const lastWeight = weightText(show(working.weight, working.unit, unit), unit, equipment)
+    const lifted = `${equipment === 'bodyweight' ? lastWeight.replace('B', 'b') : lastWeight} for ${repsText(before)}`
+    if (view.back) {
+      const headline = `${goal}\nThen build back up.`
+      return { headline, rule: whenUp(view, index), subline: `Before your break: ${lifted}` }
+    }
     const subline =
-      `${session.workoutId ? `Last ${last.session.name}` : 'Last time'}, ${shortDate(last.session.date)}: ` +
-      `${equipment === 'bodyweight' ? lastWeight.replace('B', 'b') : lastWeight} for ${repsText(before)}`
+      `${session.workoutId ? `Last ${last.session.name}` : 'Last time'}, ${shortDate(last.session.date)}: ` + lifted
     return { headline: `${goal}\n${soFar(view, view.next)}`, rule: whenUp(view, index), subline }
   }
 
@@ -57,6 +71,7 @@ export function coach(view: View, session: Session, index: number, next: Next | 
     equipment === 'bodyweight' && today === 0
       ? 'Next time: bodyweight again and add a rep.'
       : `Next time: stay at ${weightText(today, unit, equipment)} and add a rep.`
+  if (view.back) return { headline: 'Good restart.', subline }
   return { headline: `${compare(view, today).long} last time.`, subline }
 }
 

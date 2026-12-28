@@ -70,9 +70,23 @@
   background: none;
 }
 
+.week .week-today.week-rest i {
+  border: 0;
+  background: var(--panel);
+}
+
+.week .week-missed {
+  border: 2px solid var(--danger);
+  background: none;
+}
+
 .week span .week-done.week-done {
   border: 0;
   background: var(--mint);
+}
+
+.week span .week-easy.week-easy {
+  background: var(--easy);
 }
 
 .today-card {
@@ -116,6 +130,10 @@
   color: var(--on-light);
 }
 
+.today-card.today-card-easy {
+  background: var(--easy);
+}
+
 .today-card-done p {
   margin-top: 8px;
   color: inherit;
@@ -130,6 +148,28 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 8px;
+}
+
+.next-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.next-title span {
+  flex: none;
+  font-size: 14px;
+  color: var(--muted-on-panel);
+}
+
+.next-weight-small:has(+ .next-easy) {
+  line-height: 1;
+}
+
+.next-easy {
+  font-size: 26px;
+  font-weight: 800;
 }
 
 .next {
@@ -281,4 +321,113 @@
 
 .change-list [aria-current] span {
   color: inherit;
+}
+
+.today-soon {
+  margin: 12px 12px 0;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  display: block;
+  text-decoration: none;
+}
+
+.today-soon b {
+  display: block;
+  font-weight: 700;
+}
+
+.today-soon span {
+  color: var(--muted);
+}
+
+/* Missed days and coming back */
+
+.today-card.today-missed h2,
+.today-card.today-back h2 {
+  font-size: min(26px, 6.6vw);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.today-missed p {
+  margin: 8px 0 16px;
+  font-size: 16px;
+}
+
+.today-missed .today-pair {
+  grid-template-columns: 1.5fr 1fr;
+}
+
+.today-missed .button {
+  font-size: 18px;
+}
+
+.today-busy {
+  margin-bottom: 10px;
+}
+
+.today-card.today-busy h2 {
+  font-size: min(24px, 6.2vw);
+}
+
+.today-busy > .button + div {
+  margin-top: 8px;
+}
+
+.today-busy .today-pair {
+  grid-template-columns: 1.7fr 1fr;
+}
+
+.today-busy div .button {
+  height: 50px;
+  font-size: 16px;
+}
+
+.today-back p {
+  margin: 6px 0 12px;
+  font-size: 16px;
+}
+
+.today-back table {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+}
+
+.today-back th,
+.today-back td {
+  height: 35px;
+  padding: 0;
+  text-align: right;
+  font-weight: 400;
+  color: var(--muted-on-panel);
+}
+
+.today-back thead th {
+  height: 24px;
+  font-size: 14px;
+}
+
+.today-back tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.today-back tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.today-back td {
+  width: 90px;
+}
+
+.today-back td:last-child {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.today-back .button + .button {
+  margin-top: 8px;
 }

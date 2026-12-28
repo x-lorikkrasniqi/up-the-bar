@@ -1,0 +1,289 @@
+.setup-link {
+  flex: none;
+  height: 48px;
+  color: var(--mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.setup-link-left {
+  justify-content: flex-start;
+}
+
+/* Install first */
+
+.install {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: max(12px, var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.install-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(16px, calc(var(--safe-top) + 8px)) 20px 8px;
+}
+
+.install-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.install h1 {
+  margin-top: 26px;
+  font-size: min(36px, 9.2vw);
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.install-body > p {
+  margin: 12px 0 18px;
+  font-size: 17px;
+  color: var(--muted-on-panel);
+}
+
+.install-phones .choice {
+  font-size: 16px;
+}
+
+.install-phones .choice[aria-pressed='false'],
+.detail-tabs .choice[aria-pressed='false'] {
+  background: var(--panel);
+}
+
+.install ol {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.install li {
+  min-height: 74px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.install li b {
+  flex: none;
+  width: 26px;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--mint);
+}
+
+.install li > span {
+  flex: 1;
+}
+
+.install li strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.install li span span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--muted-on-panel);
+}
+
+.install-button {
+  margin-top: 16px;
+}
+
+/* Setup */
+
+.setup {
+  padding-inline: 20px;
+  padding-bottom: max(16px, var(--safe-bottom));
+}
+
+.setup-bars {
+  flex: none;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.setup-bars span {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+.setup-bars .setup-bar-on {
+  background: var(--mint);
+}
+
+.setup-body {
+  flex: 1;
+  min-height: 0;
+  /* Room for the focus ring next to the scroll edge. */
+  margin-inline: -5px;
+  padding-inline: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.setup-body h1 {
+  margin: 24px 0 20px;
+  font-size: min(34px, 8.8vw);
+  line-height: 1.08;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+.setup-days {
+  margin-top: 16px;
+}
+
+.setup-days p {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.setup-days .day {
+  height: 58px;
+}
+
+.setup-note {
+  margin: 12px 0 4px;
+  color: var(--muted);
+}
+
+.setup-foot {
+  flex: none;
+  padding-top: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.setup-foot .button {
+  flex: 2;
+}
+
+.setup-foot .button-quiet {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.setup-hello {
+  display: flex;
+  flex-direction: column;
+}
+
+.setup-hello > * {
+  flex: none;
+}
+
+.setup-hello h1 {
+  margin: auto 0 0;
+  padding-top: 24px;
+  font-size: 54px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+}
+
+.setup-hello p {
+  margin: 16px 0 auto;
+  padding-bottom: 24px;
+  font-size: 18px;
+  color: var(--muted-on-panel);
+}
+
+.setup-hello h2 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.setup-units {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.setup-units button {
+  height: 56px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.setup-units button[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.setup-problem {
+  flex: none;
+  text-align: center;
+  color: var(--muted);
+}
+
+.setup-problem:not(:empty) {
+  margin-top: 8px;
+}
+
+/* Ready-made plans */
+
+.detail-tabs {
+  flex: none;
+  padding: 3px 16px 0;
+}
+
+.detail-tabs .choice {
+  font-size: 14px;
+}
+
+.page-body.detail {
+  padding-top: 16px;
+}
+
+.detail section {
+  margin-top: 18px;
+}
+
+.detail h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.detail p {
+  padding: 3px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail p span:last-child {
+  flex: none;
+  color: var(--muted);
+}

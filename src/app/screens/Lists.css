@@ -5,7 +5,7 @@
 }
 
 .plan-workouts {
-  padding: 0 20px;
+  padding: 12px 20px 0;
 }
 
 .plan-workouts h2 {
@@ -42,11 +42,6 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.plan-workouts > .button {
-  height: 46px;
-  margin-top: 4px;
 }
 
 /* All exercises */
@@ -226,4 +221,189 @@
 .plates-jump p {
   margin-top: 4px;
   color: var(--muted);
+}
+
+/* Plan: schedule */
+
+.plan-row {
+  width: calc(100% - 32px);
+  min-height: 62px;
+  margin: 0 16px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.plan-row span span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--muted-on-panel);
+}
+
+.plan-row b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.plan-days,
+.plan-any {
+  padding: 12px 20px 0;
+}
+
+.plan-days > p {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.plan-days > .plan-after {
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: inherit;
+}
+
+.plan-any h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+  font-stretch: 112%;
+  overflow-wrap: anywhere;
+}
+
+.plan-any p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+}
+
+.plan-any b {
+  font-weight: 600;
+}
+
+.plan-any .stepper button {
+  background: var(--panel);
+}
+
+.plan-buttons {
+  margin-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.plan-buttons .button {
+  height: 46px;
+  padding: 0;
+}
+
+.sheet .plan-sheet-title {
+  margin-bottom: 14px;
+}
+
+/* Plan: calendar */
+
+.calendar {
+  padding: 8px 20px 0;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+}
+
+.calendar-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.calendar-head button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-head button:first-child {
+  margin-left: -14px;
+}
+
+.calendar-head button:disabled {
+  opacity: 0.3;
+}
+
+.calendar-head > span {
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 44 px to tap, with a smaller box inside. The space between the boxes belongs to the buttons. */
+.calendar-days {
+  margin: 0 -2.5px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-days > button,
+.calendar-days > div {
+  height: 44px;
+  padding: 0 2.5px;
+  display: flex;
+  align-items: center;
+}
+
+.calendar-days > * > span {
+  width: 100%;
+  height: 34px;
+  border-radius: 7px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.calendar-days .calendar-trained {
+  background: var(--mint);
+  color: var(--on-light);
+  font-weight: 700;
+}
+
+.calendar-days .calendar-missed,
+.calendar-days .calendar-planned {
+  border: 2px solid var(--danger);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.calendar-days .calendar-planned {
+  border: 2px dashed var(--mint);
+}
+
+.calendar-days .calendar-easy {
+  border-color: var(--easy);
+}
+
+.calendar-days .calendar-trained.calendar-easy {
+  background: var(--easy);
+}
+
+.calendar > p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.calendar-no {
+  height: 54px;
+  font-weight: 700;
 }

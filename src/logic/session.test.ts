@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { coach, compare, restLabel } from './coach'
 import { nextTime } from './goals'
 import {
-  hasSetsLeft, homeToday, moveLater, nextItem, nextWorkout, openSet, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
+  hasSetsLeft, moveLater, nextItem, openSet, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
 } from './session'
+import { homeToday, inTurn } from './schedule'
 import { plan, train } from './testdata'
 import type { Data, Session } from './types'
 
@@ -38,12 +39,12 @@ describe('last time', () => {
 
 describe('home', () => {
   it('lets the two workouts take turns', () => {
-    expect(nextWorkout(plan())?.id).toBe('a')
+    expect(inTurn(plan())?.id).toBe('a')
     let data = train(plan(), 1, 'a', bench([10]))
-    expect(nextWorkout(data)?.id).toBe('b')
+    expect(inTurn(data)?.id).toBe('b')
     data = train(data, 3, 'b', bench([10]))
     data = train(data, 4, null, bench([10]))
-    expect(nextWorkout(data)?.id).toBe('a')
+    expect(inTurn(data)?.id).toBe('a')
   })
 
   it('shows an open workout first, also on the next day', () => {
