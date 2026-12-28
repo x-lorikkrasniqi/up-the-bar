@@ -50,6 +50,27 @@ export interface WorkoutExercise {
   high: number | null
 }
 
+/** Fixed days, fixed days taking turns, a repeating cycle, or any day. */
+export type ScheduleKind = 'fixed' | 'turns' | 'cycle' | 'any'
+
+/** There is one. It remembers all four kinds, so trying another one loses nothing. */
+export interface Schedule {
+  id: 'plan'
+  kind: ScheduleKind
+  /** Fixed days: a workout for each weekday, Monday first. Null is a rest day. */
+  week: (string | null)[]
+  /** Taking turns: which weekdays are training days, Monday first. */
+  train: boolean[]
+  /** Repeating cycle: a workout for each day of the cycle. */
+  cycle: (string | null)[]
+  /** The date of day 1 of the cycle. */
+  cycleStart: string
+  /** Any day: workouts per week. */
+  goal: number
+  /** The plan is like this since this day. Days before it are never missed. */
+  since: string
+}
+
 /** One exercise inside a session. */
 export interface Item {
   id: string
@@ -108,6 +129,8 @@ export interface Data {
   exercises: Exercise[]
   workouts: Workout[]
   workoutExercises: WorkoutExercise[]
+  /** Null until the setup is done. */
+  schedule: Schedule | null
   sessions: Session[]
   sets: SetRow[]
 }

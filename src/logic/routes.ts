@@ -1,6 +1,10 @@
 export const TABS = ['today', 'plan', 'progress', 'settings'] as const
 export type Tab = (typeof TABS)[number]
 
+/** Three steps, and a look inside the ready-made plans. */
+export const SETUP = ['1', '2', '3', 'plans'] as const
+export type SetupStep = (typeof SETUP)[number]
+
 /** Where the exercises picked in the list go. */
 export type Target =
   | { to: 'exercises' }
@@ -15,7 +19,8 @@ export type Target =
 export type Route =
   | { page: Tab }
   | { page: 'log' | 'plates' | 'exercises' }
-  | { page: 'up' | 'summary' | 'workout' | 'exercise'; id: string }
+  | { page: 'up' | 'summary' | 'workout' | 'new-workout' | 'exercise'; id: string }
+  | { page: 'setup'; id: SetupStep }
   | { page: 'library' | 'new-exercise'; target: Target }
 
 function readTarget(name = '', id = ''): Target | null {
@@ -31,7 +36,9 @@ export function readRoute(hash: string): Route {
   if (tab) return { page: tab }
   if (page === 'log' || page === 'plates' || page === 'exercises') return { page }
   const id = rest[0]
-  if (id && (page === 'up' || page === 'summary' || page === 'workout' || page === 'exercise')) return { page, id }
+  if (id && (page === 'up' || page === 'summary' || page === 'workout' || page === 'new-workout' || page === 'exercise')) return { page, id }
+  const step = SETUP.find((one) => one === id)
+  if (page === 'setup' && step) return { page, id: step }
   if (page === 'library' || page === 'new-exercise') {
     const target = readTarget(rest[0], rest[1])
     if (target) return { page, target }

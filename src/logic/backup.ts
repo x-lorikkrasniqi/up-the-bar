@@ -1,7 +1,11 @@
-import type { Data, Exercise, Item, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
+import { dayOf } from './dates'
+import { keepTakingTurns } from './schedule'
+import { inOrder } from './session'
+import type { Data, Exercise, Item, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
 
 export const BACKUP_APP = 'up-the-bar'
-export const BACKUP_VERSION = 1
+/** 2 has the schedule. Files with version 1 are still fine. */
+export const BACKUP_VERSION = 2
 
 export interface Backup extends Data {
   app: typeof BACKUP_APP
@@ -19,6 +23,7 @@ export const makeBackup = (data: Data, now: Date): Backup => ({
   exercises: data.exercises,
   workouts: data.workouts,
   workoutExercises: data.workoutExercises,
+  schedule: data.schedule,
   sessions: data.sessions,
   sets: data.sets,
 })
@@ -87,6 +92,20 @@ const workoutExercise = shaped<WorkoutExercise>({
   high: orNull(wholeAbove),
 })
 
+const listOfSize = (min: number, max: number, check: Check): Check => (v) =>
+  listOf(check)(v) && (v as unknown[]).length >= min && (v as unknown[]).length <= max
+
+const schedule = shaped<Schedule>({
+  id: oneOf('plan'),
+  kind: oneOf('fixed', 'turns', 'cycle', 'any'),
+  week: listOfSize(7, 7, orNull(id)),
+  train: listOfSize(7, 7, flag),
+  cycle: listOfSize(1, 14, orNull(id)),
+  cycleStart: day,
+  goal: wholeAbove,
+  since: day,
+})
+
 const item = shaped<Item>({
   id,
   exerciseId: id,
@@ -135,16 +154,28 @@ export function readBackup(file: string): Backup | BackupProblem {
   }
   if (!isObject(value) || value.app !== BACKUP_APP || !Number.isInteger(value.version)) return 'not-a-backup'
   if ((value.version as number) > BACKUP_VERSION) return 'too-new'
+  const isFirstVersion = value.version === 1
   const complete =
     settings(value.settings) &&
     listOf(exercise)(value.exercises) &&
     listOf(workout)(value.workouts) &&
     listOf(workoutExercise)(value.workoutExercises) &&
+    (isFirstVersion || orNull(schedule)(value.schedule)) &&
     listOf(session)(value.sessions) &&
     listOf(setRow)(value.sets)
   if (!complete) return 'damaged'
   const backup = value as unknown as Backup
+  if (isFirstVersion) {
+    const ids = inOrder(backup.workouts).map((one) => one.id)
+    backup.schedule = ids.length > 0 ? keepTakingTurns(ids, savedOn(backup)) : null
+    backup.version = BACKUP_VERSION
+  }
   return fitsTogether(backup) ? backup : 'damaged'
+}
+
+function savedOn(backup: Backup): string {
+  const time = Date.parse(backup.exportedAt)
+  return dayOf(Number.isNaN(time) ? 0 : time)
 }
 
 /** Every row must have its own id, and must point to rows that are in the file. */
@@ -156,7 +187,9 @@ function fitsTogether(backup: Backup): boolean {
   const items = new Map(
     backup.sessions.flatMap((one) => one.items.map((i) => [i.id, `${one.id} ${i.exerciseId}`] as const)),
   )
+  const planned = [...(backup.schedule?.week ?? []), ...(backup.schedule?.cycle ?? [])]
   return (
+    planned.every((workoutId) => workoutId === null || workouts.has(workoutId)) &&
     backup.workoutExercises.every((row) => workouts.has(row.workoutId) && exercises.has(row.exerciseId)) &&
     backup.sessions.every((one) => one.items.every((i) => exercises.has(i.exerciseId) && i.low <= i.high)) &&
     backup.sessions.filter((one) => one.finishedAt === null).length <= 1 &&

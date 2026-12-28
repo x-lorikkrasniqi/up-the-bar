@@ -14,16 +14,21 @@ export const DEFAULTS: Settings = {
 
 export async function readAll(): Promise<Data> {
   return db.transaction('r', db.tables, async () => {
-    const [settings, exercises, workouts, workoutExercises, sessions, sets] = await Promise.all([
+    const [settings, exercises, workouts, workoutExercises, schedule, sessions, sets] = await Promise.all([
       db.settings.toArray(),
       db.exercises.toArray(),
       db.workouts.toArray(),
       db.workoutExercises.toArray(),
+      db.schedule.get('plan'),
       db.sessions.toArray(),
       db.sets.toArray(),
     ])
     const saved = Object.fromEntries(settings.map((row) => [row.key, row.value])) as Partial<Settings>
-    return { settings: { ...DEFAULTS, ...saved }, exercises, workouts, workoutExercises, sessions, sets }
+    return {
+      settings: { ...DEFAULTS, ...saved },
+      exercises, workouts, workoutExercises, sessions, sets,
+      schedule: schedule ?? null,
+    }
   })
 }
 

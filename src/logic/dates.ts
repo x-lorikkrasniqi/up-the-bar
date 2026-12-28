@@ -23,6 +23,27 @@ export function addDays(day: string, days: number): string {
   return dayOf(date)
 }
 
+/** Whole days from one day to another. Clock changes do not matter. */
+export function daysBetween(from: string, to: string): number {
+  const count = (day: string) => {
+    const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
+    return Date.UTC(year, month - 1, date) / 86_400_000
+  }
+  return count(to) - count(from)
+}
+
+/** 0 for Monday to 6 for Sunday. */
+export const dayInWeek = (day: string) => (parse(day).getDay() + 6) % 7
+
+export const WEEK = [1, 2, 3, 4, 5, 6, 0].map((i) => ({ short: DAYS[i]!, full: FULL_DAYS[i]! }))
+
+/** "tomorrow", "on Thursday", or "on Thu 14 Jan" when it is a week or more away. */
+export function onDay(today: string, day: string): string {
+  const away = daysBetween(today, day)
+  if (away === 1) return 'tomorrow'
+  return `on ${away < 7 ? fullWeekday(day) : shortDate(day)}`
+}
+
 export const weekday = (day: string) => DAYS[parse(day).getDay()]!
 export const fullWeekday = (day: string) => FULL_DAYS[parse(day).getDay()]!
 

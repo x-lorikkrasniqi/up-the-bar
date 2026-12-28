@@ -14,40 +14,11 @@ export function workoutRows(data: Data, workoutId: string): WorkoutExercise[] {
 
 export const inOrder = (workouts: Workout[]) => [...workouts].sort((a, b) => a.order - b.order)
 
-const finishedNewestFirst = (data: Data) =>
+export const finishedNewestFirst = (data: Data) =>
   data.sessions.filter((session) => session.finishedAt !== null).sort((a, b) => b.startedAt - a.startedAt)
-
-/** Until there is a schedule, the workouts take turns. */
-export function nextWorkout(data: Data): Workout | undefined {
-  const workouts = inOrder(data.workouts).filter((workout) => workoutRows(data, workout.id).length > 0)
-  const last = finishedNewestFirst(data).find((session) => workouts.some((w) => w.id === session.workoutId))
-  const index = workouts.findIndex((workout) => workout.id === last?.workoutId)
-  return workouts[(index + 1) % workouts.length]
-}
 
 export function lastSessionOf(data: Data, workoutId: string): Session | undefined {
   return finishedNewestFirst(data).find((session) => session.workoutId === workoutId)
-}
-
-export type Home =
-  | { kind: 'open'; session: Session }
-  | { kind: 'done'; session: Session }
-  | { kind: 'start'; workout: Workout; planned: Workout }
-  | { kind: 'empty' }
-
-/** What Home shows today. */
-export function homeToday(data: Data, today: string): Home {
-  const open = openSession(data)
-  if (open) return { kind: 'open', session: open }
-  const planned = nextWorkout(data)
-  const choice = data.settings.todayChoice?.date === today ? data.settings.todayChoice : null
-  const chosen = data.workouts.find((workout) => workout.id === choice?.workoutId)
-  const done = finishedNewestFirst(data).find((session) => session.date === today)
-  // A choice made after the last workout means: train again today.
-  if (done && !(chosen && choice && choice.at > done.finishedAt!)) return { kind: 'done', session: done }
-  if (!planned) return { kind: 'empty' }
-  const counts = chosen && workoutRows(data, chosen.id).length > 0 && (!done || choice!.at > done.finishedAt!)
-  return { kind: 'start', workout: counts ? chosen : planned, planned }
 }
 
 interface PastSession extends Past {

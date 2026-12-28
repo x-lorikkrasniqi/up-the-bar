@@ -60,7 +60,7 @@ export function Library({ data, target }: { data: Data; target: Target }) {
     if (picked.includes(id)) setPicked(picked.filter((one) => one !== id))
     else setPicked(swap ? [id] : [...picked, id])
   }
-  const back = backFrom(target)
+  const back = backFrom(target, data)
 
   return (
     <main className="page">

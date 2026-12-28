@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { chooseToday, finishWorkout, startWorkout } from '../../db/actions'
-import { addDays, shortDate, weekday } from '../../logic/dates'
+import { chooseToday, finishWorkout, newId, startWorkout } from '../../db/actions'
+import { addDays, onDay, shortDate, weekday } from '../../logic/dates'
 import { link } from '../../logic/routes'
+import { homeToday, trainable, upcoming, type Upcoming } from '../../logic/schedule'
 import {
-  homeToday, inOrder, lastSessionOf, nextItem, nextWorkout, planItems, summaryOf, trainedDays, viewItem, viewOf,
-  workoutRows, type View,
+  lastSessionOf, nextItem, planItems, summaryOf, trainedDays, viewItem, viewOf, type View,
 } from '../../logic/session'
 import { count, inSentence, repsText, weightText } from '../../logic/text'
 import type { Data, Session, Workout } from '../../logic/types'
@@ -22,26 +22,38 @@ export function Today({ data, update }: { data: Data; update: ReactNode }) {
       {home.kind === 'open' && <InProgress data={data} session={home.session} today={today} />}
       {home.kind === 'done' && <DoneToday data={data} session={home.session} today={today} />}
       {home.kind === 'start' && <Start data={data} workout={home.workout} planned={home.planned} today={today} />}
-      {home.kind === 'empty' && <Head data={data} today={today} title="Today" />}
+      {home.kind === 'rest' && <RestDay data={data} next={home.next} today={today} />}
+      {home.kind === 'empty' && (
+        <>
+          <Head data={data} today={today} title="Today" rest />
+          <section className="today-card today-card-big">
+            <h2>Nothing here yet</h2>
+            <p>Add the exercises you want to do, in order.</p>
+            <Button onClick={() => go({ page: 'new-workout', id: newId() })}>Make a workout</Button>
+          </section>
+        </>
+      )}
       {update && <div className="today-update">{update}</div>}
     </main>
   )
 }
 
 /** The name, the date and the last 7 days. */
-function Head({ data, today, title, note = '', trainedToday = false, onChange }: {
+function Head({ data, today, title, note = '', trainedToday = false, rest = false, onChange }: {
   data: Data
   today: string
   title: string
   note?: string
   trainedToday?: boolean
+  /** Nothing to do today. */
+  rest?: boolean
   onChange?: () => void
 }) {
   const days = [6, 5, 4, 3, 2, 1, 0].map((ago) => addDays(today, -ago))
   const trained = trainedDays(data, days)
   const names = days.slice(0, 6).filter((_, i) => trained[i]).map(weekday)
   const done = trainedToday || trained[6]
-  const label = `Last 7 days: trained on ${[...names, ...(done ? ['today'] : [])].join(', ') || 'no day'}${done ? '' : ', today still to do'}`
+  const label = `Last 7 days: trained on ${[...names, ...(done ? ['today'] : [])].join(', ') || 'no day'}${done || rest ? '' : ', today still to do'}`
   return (
     <header className="today-head">
       <div className={onChange ? 'today-title today-title-tall' : 'today-title'}>
@@ -57,7 +69,7 @@ function Head({ data, today, title, note = '', trainedToday = false, onChange }:
       </div>
       <div className="week" role="img" aria-label={label}>
         {days.map((day, i) => (
-          <span key={day} className={i === 6 ? 'week-today' : ''}>
+          <span key={day} className={i < 6 ? '' : rest ? 'week-today week-rest' : 'week-today'}>
             <i className={trained[i] ? 'week-done' : ''} />
             {i === 6 ? 'Today' : weekday(day)}
           </span>
@@ -67,7 +79,7 @@ function Head({ data, today, title, note = '', trainedToday = false, onChange }:
   )
 }
 
-function Start({ data, workout, planned, today }: { data: Data; workout: Workout; planned: Workout; today: string }) {
+function Start({ data, workout, planned, today }: { data: Data; workout: Workout; planned?: Workout; today: string }) {
   const [changing, setChanging] = useState(false)
   const views = planItems(data, workout.id).map((item) => ({ item, view: viewItem(data, item, workout.id) }))
   const first = views[0]!
@@ -83,7 +95,7 @@ function Start({ data, workout, planned, today }: { data: Data; workout: Workout
         data={data}
         today={today}
         title={workout.name}
-        note={workout.id === planned.id ? '' : `, instead of ${planned.name}`}
+        note={!planned || workout.id === planned.id ? '' : `, instead of ${planned.name}`}
         onChange={isNew ? undefined : () => setChanging(true)}
       />
       {isNew ? (
@@ -119,6 +131,12 @@ function Start({ data, workout, planned, today }: { data: Data; workout: Workout
             </button>
           ))}
         </section>
+      )}
+      {isNew && (
+        <a className="today-soon" href={link({ page: 'progress' })}>
+          <b>Progress and records</b>
+          <span>They show up here after your first workout.</span>
+        </a>
       )}
       {changing && <Change data={data} current={workout} planned={planned} onClose={() => setChanging(false)} />}
     </>
@@ -156,19 +174,18 @@ function NextUp({ view }: { view: View }) {
 function Change({ data, current, planned, onClose }: {
   data: Data
   current: Workout
-  planned: Workout
+  planned?: Workout
   onClose: () => void
 }) {
-  const workouts = inOrder(data.workouts).filter((workout) => workoutRows(data, workout.id).length > 0)
   return (
     <Sheet label="What do you want to train?" onClose={onClose}>
       <h2>What do you want to train?</h2>
       <p className="sheet-note">This only changes today. Your plan stays the same.</p>
       <div className="change-list">
-        {workouts.map((workout) => {
+        {trainable(data).map((workout) => {
           const last = lastSessionOf(data, workout.id)
           const info =
-            workout.id === planned.id ? 'Planned for today' : last ? `Last done ${shortDate(last.date)}` : 'Not done yet'
+            workout.id === planned?.id ? 'Planned for today' : last ? `Last done ${shortDate(last.date)}` : 'Not done yet'
           return (
             <button key={workout.id} type="button" aria-current={workout.id === current.id || undefined} onClick={() => {
               onClose()
@@ -235,25 +252,66 @@ function InProgress({ data, session, today }: { data: Data; session: Session; to
 
 function DoneToday({ data, session, today }: { data: Data; session: Session; today: string }) {
   const summary = summaryOf(data, session)
-  const next = nextWorkout(data)
+  const next = upcoming(data, today, 2)
   const records = summary.records > 0 ? `, ${count(summary.records, 'new record')}` : ''
   return (
     <>
       <Head data={data} today={today} title="Done for today" trainedToday />
       <section className="today-card today-card-big today-card-done">
         <h2>{session.name}: {count(summary.sets, 'set')}{records}</h2>
-        <p>Eat, sleep, and come back{next ? ` for ${next.name}` : ''}.</p>
+        <p>Eat, sleep, and come back{comeBack(today, next[0])}.</p>
         <Button kind="dark" size="medium" className="button-plain" onClick={() => go({ page: 'summary', id: session.id })}>
           See the summary
         </Button>
       </section>
-      {next && (
+      {next.length > 0 && (
         <section className="today-list">
           <h2>Coming up</h2>
-          <button type="button" onClick={() => void chooseToday(next.id)}>
-            <b>{next.name}</b>
-            <span>Next workout</span>
-          </button>
+          {next.map(({ day, workout }) => (
+            <button key={day ?? 'any'} type="button" onClick={() => void chooseToday(workout.id)}>
+              <b>{workout.name}</b>
+              <span>{day ? shortDate(day) : 'Next workout'}</span>
+            </button>
+          ))}
+        </section>
+      )}
+    </>
+  )
+}
+
+function comeBack(today: string, next: Upcoming | undefined): string {
+  if (!next) return ''
+  return next.day ? ` ${onDay(today, next.day)}` : ` for ${next.workout.name}`
+}
+
+function RestDay({ data, next, today }: { data: Data; next?: Upcoming; today: string }) {
+  const when = next?.day ? onDay(today, next.day) : ''
+  const views = next ? planItems(data, next.workout.id).map((item) => viewItem(data, item, next.workout.id)) : []
+  const known = views.some((view) => view.last)
+  return (
+    <>
+      <Head data={data} today={today} title="Rest day" rest />
+      <section className="today-card today-card-big">
+        <h2>{next ? `Next: ${next.workout.name} ${when}` : 'No training days yet'}</h2>
+        <p>{next ? 'Nothing to do today. Rest is part of the plan.' : 'Choose your training days in Plan.'}</p>
+        <Button kind="dark" size="medium" className="button-plain"
+          onClick={() => void chooseToday((next?.workout ?? trainable(data)[0]!).id)}>
+          Train today instead
+        </Button>
+      </section>
+      {views.length > 0 && (
+        <section className="today-list">
+          <h2>{known ? `What to beat ${when}` : 'Coming up'}</h2>
+          {views.map((view) => (
+            <div key={view.exercise.id}>
+              <b>{view.exercise.name}</b>
+              <span>
+                {view.last
+                  ? `${weightText(view.weight, view.unit, view.gear.equipment)} for ${repsText(view.rows.map((row) => row.goal))}`
+                  : `${count(view.rows.length, 'set')} of ${view.low}–${view.high}`}
+              </span>
+            </div>
+          ))}
         </section>
       )}
     </>

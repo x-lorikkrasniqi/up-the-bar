@@ -1,7 +1,9 @@
 import { dayOf } from '../logic/dates'
 import { LIBRARY } from '../logic/library'
+import { startPlan, type Plan } from '../logic/plans'
+import { withoutWorkout } from '../logic/schedule'
 import { hasSetsLeft, moveLater, newItem, openSession, planItems } from '../logic/session'
-import type { Exercise, Item, Rest, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
+import type { Exercise, Item, Rest, Schedule, ScheduleKind, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
 import { db } from './db'
 import { readAll, refresh } from './store'
 
@@ -229,11 +231,42 @@ export async function deleteExercise(id: string) {
   })
 }
 
-export async function saveWorkout(id: string, name: string, rows: WorkoutExercise[]) {
-  await db.transaction('rw', db.exercises, db.workouts, db.workoutExercises, async () => {
+/** Saves a new or changed workout. During the setup, the first own workout also brings the schedule. */
+export async function saveWorkout(id: string, name: string, rows: WorkoutExercise[], schedule?: Schedule) {
+  await write(async () => {
     await ensureExercises(rows.map((row) => row.exerciseId))
-    await db.workouts.update(id, { name })
+    const others = await db.workouts.toArray()
+    const order = others.find((one) => one.id === id)?.order ?? Math.max(-1, ...others.map((one) => one.order)) + 1
+    await db.workouts.put({ id, name, order })
     await db.workoutExercises.where('workoutId').equals(id).delete()
-    await db.workoutExercises.bulkAdd(rows.map((row, order) => ({ ...row, order })))
+    await db.workoutExercises.bulkAdd(rows.map((row, i) => ({ ...row, workoutId: id, order: i })))
+    if (schedule) await db.schedule.put(schedule)
+  })
+}
+
+/** It leaves the plan. The sessions that were done stay. */
+export async function deleteWorkout(id: string) {
+  await write(async () => {
+    await db.workouts.delete(id)
+    await db.workoutExercises.where('workoutId').equals(id).delete()
+    const schedule = await db.schedule.get('plan')
+    if (schedule) await db.schedule.put(withoutWorkout(schedule, id))
+  })
+}
+
+export async function saveSchedule(schedule: Schedule) {
+  await db.schedule.put(schedule)
+}
+
+/** The end of the setup with a ready-made plan. */
+export async function beginPlan(plan: Plan, kind: ScheduleKind, days: number[], unit: Unit) {
+  keepStorage()
+  await write(async () => {
+    const start = startPlan(plan, kind, days, dayOf(Date.now()))
+    await saveSettings({ unit })
+    await db.exercises.bulkPut(start.exercises)
+    await db.workouts.bulkPut(start.workouts)
+    await db.workoutExercises.bulkPut(start.workoutExercises)
+    await db.schedule.put(start.schedule)
   })
 }

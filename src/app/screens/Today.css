@@ -70,6 +70,11 @@
   background: none;
 }
 
+.week .week-today.week-rest i {
+  border: 0;
+  background: var(--panel);
+}
+
 .week span .week-done.week-done {
   border: 0;
   background: var(--mint);
@@ -281,4 +286,22 @@
 
 .change-list [aria-current] span {
   color: inherit;
+}
+
+.today-soon {
+  margin: 12px 12px 0;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  display: block;
+  text-decoration: none;
+}
+
+.today-soon b {
+  display: block;
+  font-weight: 700;
+}
+
+.today-soon span {
+  color: var(--muted);
 }

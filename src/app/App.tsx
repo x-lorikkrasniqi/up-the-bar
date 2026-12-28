@@ -1,18 +1,22 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { readRoute, TABS, type Tab } from '../logic/routes'
+import { readRoute, TABS, type Route, type Tab } from '../logic/routes'
 import { openSession } from '../logic/session'
 import type { Data } from '../logic/types'
 import { useData, useHash, useRestAlert, useWorkoutMode } from './hooks'
 import { Button } from './parts/Button'
 import { TabBar } from './parts/TabBar'
+import { isInstalled } from './install'
+import { getWaitingSchedule } from './setupDraft'
 import { EditExercise } from './screens/EditExercise'
 import { EditWorkout } from './screens/EditWorkout'
 import { Exercises } from './screens/Exercises'
 import { LevelUp } from './screens/LevelUp'
+import { Install } from './screens/Install'
 import { Library } from './screens/Library'
 import { Log } from './screens/Log'
 import { Plan } from './screens/Plan'
 import { Plates } from './screens/Plates'
+import { Setup } from './screens/Setup'
 import { SettingsPage } from './screens/SettingsPage'
 import { Summary } from './screens/Summary'
 import { Today } from './screens/Today'
@@ -39,7 +43,13 @@ export function App() {
 
 function Pages({ data }: { data: Data }) {
   const hash = useHash()
-  const route = readRoute(hash)
+  const asked = readRoute(hash)
+  const { schedule } = data
+  // Only the first own workout is made outside the setup pages.
+  const making =
+    getWaitingSchedule() !== null &&
+    (asked.page === 'new-workout' || asked.page === 'library' || asked.page === 'new-exercise')
+  const route: Route = schedule && asked.page === 'setup' ? { page: 'today' } : asked
   const session = openSession(data)
   useRestAlert(session?.rest ?? null, data.settings.alert)
   useWorkoutMode(session !== undefined)
@@ -55,6 +65,11 @@ function Pages({ data }: { data: Data }) {
     </Button>
   )
 
+  if (!schedule && !making) {
+    const inside = asked.page === 'setup' ? <Setup step={asked.id} /> : isInstalled() ? <Setup step="1" /> : <Install />
+    return <div className="app">{inside}</div>
+  }
+
   const page = () => {
     switch (route.page) {
       case 'log':
@@ -69,6 +84,8 @@ function Pages({ data }: { data: Data }) {
         return <Exercises data={data} />
       case 'workout':
         return <EditWorkout key={route.id} data={data} id={route.id} />
+      case 'new-workout':
+        return <EditWorkout key={route.id} data={data} id={route.id} isNew />
       case 'exercise':
         return <EditExercise key={route.id} data={data} id={route.id} />
       case 'new-exercise':
@@ -76,7 +93,7 @@ function Pages({ data }: { data: Data }) {
       case 'library':
         return <Library data={data} target={route.target} />
       case 'plan':
-        return <Plan data={data} update={update} />
+        return schedule && <Plan data={data} schedule={schedule} update={update} />
       case 'settings':
         return <SettingsPage data={data} update={update} />
       case 'progress':

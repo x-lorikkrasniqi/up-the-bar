@@ -22,7 +22,7 @@ export async function addExercises(target: Target, ids: string[], data: Data): P
       id: newId(), workoutId, exerciseId, order: old.rows.length + i, sets: 3, low: null, high: null,
     }))
     keepDraft({ ...old, rows: [...old.rows, ...fresh] })
-    return { page: 'workout', id: workoutId }
+    return workoutPage(data, workoutId)
   }
   if (ids[0] === undefined) return { page: target.to === 'start' ? 'today' : 'log' }
   if (target.to === 'swap') await swapExercise(ids[0])
@@ -31,8 +31,14 @@ export async function addExercises(target: Target, ids: string[], data: Data): P
   return { page: 'log' }
 }
 
-export function backFrom(target: Target): Route {
-  if (target.to === 'workout') return { page: 'workout', id: target.id }
+/** A workout that is not saved yet has its own page. */
+const workoutPage = (data: Data, id: string): Route => ({
+  page: data.workouts.some((one) => one.id === id) ? 'workout' : 'new-workout',
+  id,
+})
+
+export function backFrom(target: Target, data: Data): Route {
+  if (target.to === 'workout') return workoutPage(data, target.id)
   if (target.to === 'exercises') return { page: 'exercises' }
   return { page: target.to === 'start' ? 'today' : 'log' }
 }

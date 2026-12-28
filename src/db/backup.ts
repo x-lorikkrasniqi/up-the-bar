@@ -2,7 +2,7 @@ import { makeBackup, readBackup, type BackupProblem } from '../logic/backup'
 import { dayOf } from '../logic/dates'
 import { saveSettings } from './actions'
 import { db } from './db'
-import { readAll } from './store'
+import { readAll, refresh } from './store'
 
 export async function exportBackup() {
   const now = new Date()
@@ -28,8 +28,10 @@ export async function importBackup(file: File): Promise<BackupProblem | null> {
     await db.exercises.bulkAdd(backup.exercises)
     await db.workouts.bulkAdd(backup.workouts)
     await db.workoutExercises.bulkAdd(backup.workoutExercises)
+    if (backup.schedule) await db.schedule.add(backup.schedule)
     await db.sessions.bulkAdd(backup.sessions)
     await db.sets.bulkAdd(backup.sets)
   })
+  await refresh()
   return null
 }

@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { saveSettings } from '../../db/actions'
-import { exportBackup, importBackup } from '../../db/backup'
-import type { BackupProblem } from '../../logic/backup'
+import { exportBackup } from '../../db/backup'
 import { clock, longDate } from '../../logic/dates'
 import { link } from '../../logic/routes'
 import type { Alert, Data, Unit } from '../../logic/types'
+import { tryImport } from '../backupText'
 import { Ask } from '../parts/Ask'
 import { Button } from '../parts/Button'
 import { Choices } from '../parts/Choices'
@@ -12,13 +12,6 @@ import { Icon } from '../parts/Icon'
 import { Stepper } from '../parts/Stepper'
 import { canVibrate, playAlert, unlockSound, vibrateAlert } from '../sound'
 import './Settings.css'
-
-const PROBLEMS: Record<BackupProblem | 'failed', string> = {
-  'not-a-backup': 'This file isn’t an Up the Bar backup. Nothing was changed.',
-  'too-new': 'This backup is from a newer version of the app. Update the app first. Nothing was changed.',
-  damaged: 'This backup is damaged. Nothing was changed.',
-  failed: 'That didn’t work. Nothing was changed.',
-}
 
 export function SettingsPage({ data, update }: { data: Data; update: ReactNode }) {
   const { settings } = data
@@ -44,8 +37,7 @@ export function SettingsPage({ data, update }: { data: Data; update: ReactNode }
 
   const importFile = async (file: File | undefined) => {
     if (!file) return
-    const problem = await importBackup(file).catch(() => 'failed' as const)
-    setMessage(problem ? PROBLEMS[problem] : 'Your backup is in place.')
+    setMessage((await tryImport(file)) ?? 'Your backup is in place.')
   }
 
   return (
