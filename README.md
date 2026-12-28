@@ -20,4 +20,6 @@ npm install
 npm run dev
 ```
 
+To try another day, open `/app/?today=2027-01-05` with `npm run dev`. The whole app acts as if it is that day, until you open `/app/?today=off`. Workouts you save on a test date stay saved. This is not in the production build.
+
 The design is in `design/`, and the build plan is in `docs/PLAN.md`.
