@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding-top: 48px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="padding: 0 20px 10px"><h1 style="margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em">Plan</h1></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 16px 12px; display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{openSchedule}}" style="flex: none; height: 62px; padding: 0 16px; border-radius: 16px; background: #1f2423; display: flex; align-items: center; justify-content: space-between; text-align: left"><span><span style="display: block; font-size: 14px; line-height: 1.3; color: #c9cfcd">Schedule</span><span style="display: block; font-size: 18px; line-height: 1.25; font-weight: 800">{{modeName}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+<sc-if value="{{hasDays}}" hint-placeholder-val="{{true}}"><div style="padding: 0 4px"><p style="margin: 0 0 8px; color: #b0b8b6">{{hint}}</p>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px"><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button onClick="{{d.tap}}" aria-label="{{d.aria}}" style="height: 62px; border-radius: 10px; box-sizing: border-box; border: {{d.edge}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: {{d.bg}}; color: {{d.ink}}"><span style="font-size: 13px; line-height: 1.2">{{d.day}}</span><span style="font-size: 13px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em">{{d.mark}}</span></button></sc-for></div>
+<sc-if value="{{after}}" hint-placeholder-val="{{false}}"><p style="margin: 8px 0 0; font-weight: 600">{{after}}</p></sc-if></div></sc-if>
+<sc-if value="{{any}}" hint-placeholder-val="{{false}}"><div style="padding: 0 4px"><p style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 800; font-stretch: 112%">Next up: {{nextName}}</p><p style="margin: 6px 0 12px; color: #b0b8b6">Train whenever you like. Your workouts take turns.</p>
+<div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Goal per week</span><button onClick="{{goalD}}" aria-label="One less per week" style="width: 52px; height: 48px; border-radius: 12px; background: #1f2423; font-size: 24px; font-weight: 600">−</button><span style="width: 40px; text-align: center; font-size: 24px; font-weight: 800">{{goal}}</span><button onClick="{{goalU}}" aria-label="One more per week" style="width: 52px; height: 48px; border-radius: 12px; background: #1f2423; font-size: 24px; font-weight: 600">+</button></div></div></sc-if>
+<sc-if value="{{easyNone}}" hint-placeholder-val="{{true}}"><button onClick="{{openEasy}}" style="flex: none; height: 48px; padding: 0 16px; border-radius: 14px; background: #1f2423; display: flex; align-items: center; justify-content: space-between; text-align: left; font-weight: 700"><span>Take an easy week</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-if>
+<sc-if value="{{easySet}}" hint-placeholder-val="{{false}}"><div style="flex: none; box-sizing: border-box; min-height: 62px; padding: 8px 8px 8px 16px; border-radius: 16px; background: #c9cfcd; color: #000000; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span><span style="display: block; font-size: 18px; line-height: 1.25; font-weight: 800">{{easyTitle}}</span><span style="display: block; font-size: 14px; line-height: 1.3">{{easyText}}</span></span><button onClick="{{endEasy}}" style="flex: none; height: 48px; padding: 0 16px; border-radius: 12px; background: #000000; color: #f3f1e7; font-weight: 700">{{easyStop}}</button></div></sc-if>
+<div style="padding: 0 4px"><h2 style="margin: 0; font-size: 18px; font-weight: 700; margin-bottom: 6px">Workouts</h2>
+<sc-for list="{{workouts}}" as="w" hint-placeholder-count="2"><a href="EditWorkout.dc.html" style="height: 54px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #39403f; text-decoration: none"><span style="min-width: 0"><span style="display: block; font-weight: 700; line-height: 1.3">{{w.name}}</span><span style="display: block; font-size: 14px; line-height: 1.3; color: #b0b8b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.ex}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></sc-for>
+<div style="margin-top: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><a href="NewWorkout.dc.html" style="height: 46px; border-radius: 12px; background: #1f2423; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Add workout</a><a href="Exercises.dc.html" style="height: 46px; border-radius: 12px; background: #1f2423; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">All exercises</a></div></div>
+<div style="padding: 0 4px"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 700">December</h2><span style="font-size: 14px; color: #b0b8b6">{{summary}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 5px"><sc-for list="{{cells}}" as="c" hint-placeholder-count="32"><sc-if value="{{c.done}}" hint-placeholder-val="{{false}}"><a href="PastWorkout.dc.html" aria-label="{{c.aria}}" style="height: 30px; box-sizing: border-box; border-radius: 7px; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: {{c.weight}}; background: {{c.bg}}; color: {{c.ink}}; border: {{c.edge}}">{{c.n}}</a></sc-if><sc-if value="{{c.past}}" hint-placeholder-val="{{false}}"><button onClick="{{c.tap}}" aria-label="{{c.aria}}" style="height: 30px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: {{c.weight}}; background: {{c.bg}}; color: {{c.ink}}; border: {{c.edge}}">{{c.n}}</button></sc-if><sc-if value="{{c.idle}}" hint-placeholder-val="{{true}}"><span aria-label="{{c.aria}}" style="height: 30px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: {{c.weight}}; background: {{c.bg}}; color: {{c.ink}}; border: {{c.edge}}">{{c.n}}</span></sc-if></sc-for></div><p style="margin: 8px 0 0; font-size: 14px; color: #b0b8b6">Forgot to log a workout? Tap the day.</p></div>
+</div>
+<nav style="margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px 24px; background: #1f2423">
+<a href="Today.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"></path></svg><span>Today</span></a>
+<a href="Plan.dc.html" aria-current="page" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5fe0b0; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"></path></svg><span>Plan</span></a>
+<a href="Progress.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"></path></svg><span>Progress</span></a>
+<a href="Settings.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg><span>Settings</span></a>
+</nav>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px 14px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">{{sheetTitle}}</h2>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{options}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 100%; min-height: 60px; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; text-align: left; background: {{o.bg}}; color: {{o.ink}}"><span style="display: block; font-size: 18px; line-height: 1.3; font-weight: 800">{{o.name}}</span><span style="display: block; font-size: 15px; line-height: 1.3; color: {{o.sub}}">{{o.text}}</span></button></sc-for></div></div></sc-if>
+<sc-if value="{{easySheet}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%">Take an easy week</h2>
+<p style="margin: 8px 4px 16px; color: #c9cfcd">Some lifters call it a deload. Same workouts for 7 days, with less weight and fewer sets. Your goals wait for you.</p>
+<div style="margin: 0 4px"><div style="display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px; font-size: 14px; color: #c9cfcd; padding-bottom: 6px"><span></span><span style="text-align: right">Normal</span><span style="text-align: right">Easy week</span></div>
+<sc-for list="{{easyRows}}" as="r" hint-placeholder-count="3"><div style="height: 42px; box-sizing: border-box; border-top: 1px solid #39403f; display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px; align-items: center"><span style="font-weight: 700">{{r.name}}</span><span style="text-align: right; color: #c9cfcd">{{r.a}}</span><span style="text-align: right; font-weight: 800">{{r.b}}</span></div></sc-for>
+<div style="height: 42px; box-sizing: border-box; border-top: 1px solid #39403f; display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px; align-items: center"><span style="font-weight: 700">Sets of each</span><span style="text-align: right; color: #c9cfcd">3</span><span style="text-align: right; font-weight: 800">2</span></div></div>
+<button onClick="{{startNow}}" style="margin-top: 14px; width: 100%; height: 62px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800">Start today</button><button onClick="{{startMonday}}" style="margin-top: 8px; width: 100%; height: 54px; border-radius: 14px; background: #000000; font-weight: 700">Start on Monday 4 January</button>
+<div style="margin: 20px 4px 0"><p style="margin: 0 0 8px; font-weight: 600">Reminder every few weeks</p><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{reminds}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700; background: {{o.bg}}; color: {{o.ink}}">{{o.name}}</button></sc-for></div></div>
+</div></sc-if>
+<sc-if value="{{pastOpen}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">{{pastTitle}}</h2><p style="margin: 8px 4px 14px; color: #c9cfcd">Nothing saved here. Did you train and forget to log it?</p><div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{workouts}}" as="w" hint-placeholder-count="2"><a href="AddPast.dc.html" style="min-height: 60px; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; text-decoration: none; background: #000000"><span style="display: block; font-size: 18px; line-height: 1.3; font-weight: 800">Add {{w.name}}</span><span style="display: block; font-size: 15px; line-height: 1.3; color: #c9cfcd">{{w.ex}}</span></a></sc-for><button onClick="{{close}}" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 14px; background: transparent; color: #f3f1e7; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">I didn’t train</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const ppl = p.start === 'day' || p.start === 'cycle' || p.start === 'cardio', run = p.start === 'cardio';
+    this.lib = ppl ? [['Push', 'Push', 'Bench press, overhead press, triceps pushdown'], ['Pull', 'Pull', 'Deadlift, pull-ups, cable row, biceps curl'], ['Legs', 'Legs', 'Squat, leg press, leg curl, calf raise']]
+      : [['Full body A', 'Full A', 'Bench press, squat, deadlift, pull-ups'], ['Full body B', 'Full B', 'Overhead press, barbell row, lunge']];
+    if (run) this.lib = this.lib.concat([['Cardio', 'Cardio', 'Treadmill, jump rope']]);
+    this.state = {
+      mode: { turns: 1, cycle: 2, any: 3 }[p.start] || 0, ppl, goal: 3,
+      week: run ? [0, 1, 3, 2, 0, 3, -1] : ppl ? [0, 1, 2, 0, 1, 2, -1] : [0, -1, -1, 0, -1, 1, -1],
+      train: [true, false, true, false, true, false, false], cycle: ppl ? [0, 1, 2, -1] : [0, -1, 1, -1],
+      easy: p.start === 'easyon' ? 1 : 0, remind: 0, pastDay: 23, sheet: p.start === 'past' ? 'past' : p.start === 'easy' ? 'easy' : p.start === 'schedule' ? 'schedule' : p.start === 'day' ? 3 : null
+    };
+  }
+  renderVals() {
+    const s = this.state, W = this.lib, MINT = '#5fe0b0', D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const MODES = [['Fixed days', 'The same workout on the same weekday'], ['Fixed days, taking turns', 'Set days, but the workouts alternate'], ['Repeating cycle', 'A pattern that ignores weekdays, like 3 on, 1 off'], ['Any day', 'Do the next workout whenever you go']];
+    const short = (i) => (i < 0 ? 'Rest' : W[i][1]), set = (o) => () => this.setState(o);
+    const cell = (day, i, tap, aria) => ({ day, mark: short(i), bg: i < 0 ? '#1f2423' : MINT, ink: i < 0 ? '#c9cfcd' : '#000000', edge: '0 solid transparent', tap, aria });
+    let turn = 0; const turns = s.train.map((t) => (t ? turn++ % W.length : -1));
+    let next = turn; const nextWeek = s.train.filter(Boolean).map(() => W[next++ % W.length][1]);
+    let days = [], hint = '', after = '';
+    if (s.mode === 0) {
+      hint = 'Tap a day to choose its workout.';
+      days = s.week.map((w, i) => cell(D[i], w, set({ sheet: i }), FULL[i] + ', ' + short(w) + ', tap to change'));
+    } else if (s.mode === 1) {
+      hint = 'Tap a day to train or rest.'; after = turn ? 'Next week: ' + nextWeek.join(', ') : 'Pick at least one day.';
+      days = turns.map((w, i) => cell(D[i], w, set({ train: s.train.map((t, j) => (j === i ? !t : t)) }), FULL[i] + ', ' + short(w) + ', tap to switch'));
+    } else if (s.mode === 2) {
+      hint = 'Tap a day to change it.'; after = 'After day ' + s.cycle.length + ' it starts again at day 1.';
+      days = s.cycle.map((w, i) => cell('Day ' + (i + 1), w, set({ sheet: i }), 'Day ' + (i + 1) + ', ' + short(w) + ', tap to change'));
+      if (s.cycle.length < 14) days.push({ day: 'Add', mark: '+', bg: 'transparent', ink: '#f3f1e7', edge: '2px dashed #7d8785', aria: 'Add a day', tap: set({ cycle: s.cycle.concat(-1), sheet: s.cycle.length }) });
+    }
+    if (s.easy === 1 && s.mode < 2) days = days.map((d) => (d.mark === 'Rest' ? d : { ...d, bg: '#c9cfcd' }));
+    const missed = s.mode < 2 ? [12] : [], trained = [];
+    for (let n = 1; n < 28; n++) { const w = n % 7; if ((s.ppl ? w !== 6 : [0, 3, 5].includes(w)) && n !== 12 && (s.ppl || n > 2)) trained.push(n); }
+    const planned = (n) => n >= 28 && (s.mode === 0 ? s.week[n % 7] >= 0 : s.mode === 1 ? s.train[n % 7] : s.mode === 2 ? s.cycle[(n - 28) % s.cycle.length] >= 0 : false);
+    const cells = [{ n: '', done: false, past: false, idle: true, bg: 'transparent', ink: '#b0b8b6', edge: '0 solid transparent', weight: 400, aria: '' }];
+    for (let n = 1; n <= 31; n++) {
+      const t = trained.includes(n), m = missed.includes(n), p = planned(n);
+      cells.push({ n, done: t, past: !t && n < 28, idle: !t && n >= 28, tap: set({ sheet: 'past', pastDay: n }), bg: t ? MINT : 'transparent', ink: t ? '#000000' : m || p ? '#f3f1e7' : '#b0b8b6', weight: t || m || p ? 700 : 400, edge: m ? '2px solid #ff9d85' : p ? '2px dashed ' + (s.easy === 1 ? '#c9cfcd' : MINT) : '0 solid transparent', aria: n + ' December' + (t ? ', trained, tap to open' : m ? ', missed, tap to add a workout' : p ? ', planned' : '') });
+    }
+    const opt = (name, text, on, pick) => ({ name, text, on, pick, bg: on ? MINT : '#000000', ink: on ? '#000000' : '#f3f1e7', sub: on ? '#000000' : '#c9cfcd' });
+    let options = [], sheetTitle = '';
+    if (s.sheet === 'schedule') {
+      sheetTitle = 'When do you train?';
+      options = MODES.map(([n, t], i) => opt(n, t, i === s.mode, set({ mode: i, sheet: null })));
+    } else if (![null, 'easy', 'past'].includes(s.sheet)) {
+      const key = s.mode === 2 ? 'cycle' : 'week', i = s.sheet, put = (w) => set({ [key]: s[key].map((x, j) => (j === i ? w : x)), sheet: null });
+      sheetTitle = s.mode === 2 ? 'Day ' + (i + 1) : FULL[i];
+      options = W.map(([n, , t], w) => opt(n, t, s[key][i] === w, put(w))).concat(opt('Rest', '', s[key][i] === -1, put(-1)));
+      if (s.mode === 2 && s.cycle.length > 1) options.push(opt('Remove this day', '', false, set({ cycle: s.cycle.filter((_, j) => j !== i), sheet: null })));
+    }
+    const lifts = s.ppl ? [['Bench press', '60 kg', '55 kg'], ['Deadlift', '100 kg', '90 kg'], ['Squat', '80 kg', '72.5 kg']] : [['Bench press', '60 kg', '55 kg'], ['Squat', '80 kg', '72.5 kg'], ['Deadlift', '100 kg', '90 kg']];
+    return {
+      pastOpen: s.sheet === 'past', pastTitle: FULL[s.pastDay % 7] + ' ' + s.pastDay + ' December', easySheet: s.sheet === 'easy', easyNone: !s.easy, easySet: s.easy > 0, openEasy: set({ sheet: 'easy' }), startNow: set({ easy: 1, sheet: null }), startMonday: set({ easy: 2, sheet: null }), endEasy: set({ easy: 0 }),
+      easyTitle: s.easy === 2 ? 'Easy week is planned' : 'Easy week', easyText: s.easy === 2 ? 'Mon 4 to Sun 10 January' : 'Until Sunday 3 January', easyStop: s.easy === 2 ? 'Cancel' : 'End it',
+      easyRows: lifts.map(([name, a, b]) => ({ name, a, b })),
+      reminds: ['Off', '4 weeks', '6 weeks', '8 weeks'].map((name, i) => ({ name, on: i === s.remind, pick: set({ remind: i }), bg: i === s.remind ? '#f3f1e7' : '#000000', ink: i === s.remind ? '#000000' : '#f3f1e7' })),
+      modeName: MODES[s.mode][0], openSchedule: set({ sheet: 'schedule' }), close: set({ sheet: null }), sheet: ![null, 'easy', 'past'].includes(s.sheet), sheetTitle, options,
+      hasDays: s.mode < 3, any: s.mode === 3, hint, after, days, cells, nextName: W[0][0],
+      goal: s.goal, goalD: set({ goal: Math.max(1, s.goal - 1) }), goalU: set({ goal: Math.min(7, s.goal + 1) }),
+      workouts: W.map(([name, , ex]) => ({ name, ex })), summary: trained.length + ' trained' + (missed.length ? ', 1 missed' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

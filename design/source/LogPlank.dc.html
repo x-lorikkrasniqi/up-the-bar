@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log a plank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding-top: 40px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 4px; padding: 0 16px 0 6px"><a href="TodayResume.dc.html" aria-label="Leave, your workout stays open" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="flex: 1; margin: 0; font-size: 20px; font-weight: 700">Plank</h1><button onClick="{{openList}}" aria-label="All exercises in this workout" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #1f2423; font-weight: 700">3 of 4</button></div>
+<div style="padding: 6px 20px 14px"><p style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; white-space: pre-line">{{headline}}</p><p style="margin: 6px 0 0; color: #b0b8b6">{{subline}}</p></div>
+<div style="padding: 0 20px"><div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 122px; column-gap: 8px; color: #b0b8b6; font-size: 14px"><span>Set</span><span></span><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: right"><span>Last</span><span>Today</span></div></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" aria-label="{{r.aria}}" style="width: 100%; height: 60px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 122px; column-gap: 8px; align-items: center; text-align: left; background: transparent; border-radius: 8px"><span style="width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; background: {{r.dotBg}}; color: {{r.dotInk}}">{{r.n}}</span>
+<span style="position: relative; display: block"><span style="display: block; height: 8px; border-radius: 2px; background: #1f2423"><span style="display: block; height: 100%; width: {{r.lastW}}; border-radius: 2px; background: #7d8785"></span></span><span style="display: block; margin-top: 3px; height: 26px; border-radius: 3px; background: #1f2423"><span style="display: block; height: 100%; width: {{r.nowW}}; border-radius: 3px; background: #5fe0b0"></span></span><span style="position: absolute; top: 9px; bottom: -2px; left: {{r.goalAt}}; width: 3px; background: {{r.mark}}"></span></span>
+<span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; text-align: right"><span style="font-size: 17px; color: #b0b8b6">{{r.last}}</span><span style="font-size: 23px; font-weight: 800; color: {{r.nowInk}}">{{r.now}}</span></span></button></sc-for>
+<div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #39403f; display: flex; justify-content: space-between; align-items: baseline"><span><span style="display: block; font-weight: 700">Your record</span><span style="font-size: 14px; color: #b0b8b6">{{recWhen}}</span></span><span style="font-size: 34px; line-height: 1; font-weight: 900; font-stretch: 112%">{{rec}}</span></div></div>
+<div style="margin-top: auto; background: #1f2423; border-radius: 24px 24px 0 0; padding: 14px 16px 26px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{resting}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{expand}}" aria-label="Show the rest timer full screen" style="flex: 1; background: transparent; text-align: left"><span style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #c9cfcd">Rest <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"></path></svg></span><span style="display: block; font-size: 38px; line-height: 1; font-weight: 800; font-stretch: 112%">{{clock}}</span></button>
+<button onClick="{{less}}" aria-label="15 seconds less" style="width: 60px; height: 48px; border-radius: 12px; background: #000000; font-weight: 700">−15</button>
+<button onClick="{{more}}" aria-label="15 seconds more" style="width: 60px; height: 48px; border-radius: 12px; background: #000000; font-weight: 700">+15</button>
+<button onClick="{{skip}}" style="width: 64px; height: 48px; border-radius: 12px; background: #000000; font-weight: 700">Skip</button>
+</div>
+<div style="height: 5px; border-radius: 3px; background: #000000; overflow: hidden"><div style="height: 100%; width: {{pct}}; background: #f3f1e7"></div></div>
+</div>
+</sc-if>
+<sc-if value="{{logging}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-weight: 600">{{prompt}}</p><button onClick="{{start}}" style="margin-top: 12px; width: 100%; height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center; height: 96px; font-size: 28px">{{startText}}</button></sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><a href="LogCardio.dc.html" style="height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Next: Treadmill</a></sc-if>
+</div>
+<sc-if value="{{holding}}" hint-placeholder-val="{{false}}"><button onClick="{{stop}}" aria-label="Stop and save" style="position: absolute; inset: 0; z-index: 6; width: 100%; background: {{hBg}}; color: {{hInk}}; text-align: left; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: {{hPct}}; background: {{hFill}}"></span>
+<span style="position: absolute; inset: 0; padding: 60px 20px 34px; box-sizing: border-box; display: flex; flex-direction: column"><span style="font-size: 30px; line-height: 1.15; font-weight: 800; font-stretch: 112%">{{hSay}}</span><span role="timer" style="flex: 1; display: flex; align-items: center; font-size: 270px; line-height: 0.85; font-weight: 900; letter-spacing: -0.06em; margin-left: -6px">{{hSec}}</span>
+<span style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 26px; font-weight: 800"><span><span style="display: block; font-size: 16px; font-weight: 600">Last time</span>{{hLast}}</span><span><span style="display: block; font-size: 16px; font-weight: 600">Goal</span>{{hGoal}}</span><span><span style="display: block; font-size: 16px; font-weight: 600">Record</span>{{rec}}</span></span><span style="margin-top: 26px; font-size: 20px; font-weight: 700">Tap anywhere to stop and save</span></span></button></sc-if>
+<sc-if value="{{listOpen}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">Push</h2><div style="margin: 14px 0 16px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{list}}" as="x" hint-placeholder-count="4"><button onClick="{{close}}" style="width: 100%; height: 56px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: {{x.bg}}; color: {{x.ink}}"><span style="font-size: 18px; font-weight: 800">{{x.name}}</span><span style="font-size: 15px">{{x.info}}</span></button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><a href="Library.dc.html" style="height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Swap exercise</a><a href="LogCardio.dc.html" style="height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Do it later</a></div><a href="DoneCardio.dc.html" style="margin-top: 8px; height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; background: #f3f1e7; color: #000000">Finish workout</a></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const h = p.start === 'hold';
+    this.state = { last: [45, 40, 35], now: h ? [null, null, null] : [52, null, null], active: h ? 0 : 1, best: h ? 46 : 52, bestDay: h ? 'Thu 17 Dec' : 'Today', hold: h ? 38 : null, left: h ? 0 : 74, restLen: 120, list: false };
+  }
+  componentDidMount() {
+    this.t = setInterval(() => {
+      const s = this.state;
+      if (s.hold !== null) this.setState({ hold: this.props.start === 'hold' && s.hold > 58 ? 38 : s.hold + 1 }); else if (s.left > 0) this.setState({ left: s.left - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state, MAX = 60, a = s.active, done = a < 0, set = (o) => () => this.setState(o), mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+    const goal = (i) => Math.min(MAX, s.last[i] + 5), w = (x) => Math.min(100, (x / MAX) * 100) + '%', h = s.hold, ready = h !== null && h < 0, over = h !== null && h > s.best, past = h !== null && !done && h > s.last[a];
+    const ahead = s.now.reduce((n, x, i) => n + (x === null ? 0 : x - s.last[i]), 0), any = s.now.some((x) => x !== null), sec = (n) => n + (n === 1 ? ' second' : ' seconds');
+    return {
+      headline: done ? (ahead > 0 ? sec(ahead) + ' more\nthan last time.' : 'Done. Any extra second counts.') : 'Hold for ' + goal(a) + ' seconds.\n' + (!any ? '5 more than last time.' : ahead > 0 ? sec(ahead) + ' ahead.' : ahead === 0 ? 'Level with last time.' : sec(-ahead) + ' behind.'),
+      subline: 'Last time, Thu 24 Dec: 0:45, 0:40, 0:35', rec: mmss(s.best), recWhen: s.bestDay, done, logging: !done, startText: 'Start set ' + (a + 1), prompt: 'You get 3 seconds to get in position',
+      rows: s.now.map((v, i) => { const on = i === a; return { n: i + 1, last: mmss(s.last[i]), now: mmss(v ?? goal(i)), nowInk: v !== null ? '#5fe0b0' : on ? '#f3f1e7' : '#b0b8b6', dotBg: on ? '#f3f1e7' : 'transparent', dotInk: on ? '#000000' : '#f3f1e7', lastW: w(s.last[i]), nowW: v === null ? '0%' : w(v), goalAt: w(goal(i)), mark: v === null ? (on ? '#5fe0b0' : '#b0b8b6') : 'transparent', aria: 'Set ' + (i + 1) + ', last time ' + s.last[i] + ' seconds, ' + (v === null ? 'goal ' + goal(i) : 'today ' + v), pick: set({ active: i }) }; }),
+      start: set({ hold: -3, left: 0 }), holding: h !== null, hSec: h === null ? '' : ready ? -h : h, hLast: done ? '' : mmss(s.last[a]), hGoal: done ? '' : mmss(goal(a)), hPct: h === null || ready ? '0%' : Math.min(100, (h / goal(done ? 0 : a)) * 100) + '%',
+      hSay: ready ? 'Get ready' : over ? 'New record. Keep going.' : past ? 'You beat last time. Keep going.' : h === null || done ? '' : sec(s.last[a] - h + 1) + ' to beat last time', hBg: over ? '#5fe0b0' : '#000000', hInk: over ? '#000000' : '#f3f1e7', hFill: over ? '#5fe0b0' : '#39403f',
+      stop: () => { if (h <= 0) return this.setState({ hold: null }); const now = s.now.slice(); now[a] = h; const n = now.findIndex((x) => x === null); this.setState({ hold: null, now, active: n, left: n < 0 ? 0 : s.restLen, best: Math.max(s.best, h), bestDay: h > s.best ? 'Today' : s.bestDay }); },
+      resting: s.left > 0 && !done, clock: mmss(s.left), pct: Math.min(100, (s.left / s.restLen) * 100) + '%', less: set({ left: Math.max(0, s.left - 15) }), more: set({ left: s.left + 15 }), skip: set({ left: 0 }), expand: () => {},
+      listOpen: s.list, openList: set({ list: true }), close: set({ list: false }),
+      list: ['Bench press', 'Overhead press', 'Plank', 'Treadmill'].map((name, i) => ({ name, info: i < 2 ? 'Done' : i === 2 ? 'Now' : 'Not started', bg: i === 2 ? '#5fe0b0' : '#000000', ink: i === 2 ? '#000000' : '#f3f1e7' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

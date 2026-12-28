@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supplements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 48px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 4px; padding: 0 16px 8px 6px"><a href="Settings.dc.html" aria-label="Back to settings" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 20px; font-weight: 700">Supplements</h1></div>
+<div style="padding: 8px 20px 0; display: flex; flex-direction: column; gap: 18px">
+<div><label for="supname" style="display: block; font-weight: 600; margin-bottom: 8px">What do you take?</label><input id="supname" value="Creatine" style="width: 100%; height: 58px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #7d8785; background: transparent; color: #f3f1e7; color-scheme: dark; font: 700 20px Archivo, Arial, sans-serif"></div>
+<div><label for="suptime" style="display: block; font-weight: 600; margin-bottom: 8px">Every day at</label><input id="suptime" type="time" value="09:00" style="width: 100%; height: 58px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #7d8785; background: transparent; color: #f3f1e7; color-scheme: dark; font: 700 20px Archivo, Arial, sans-serif"></div>
+<a href="Settings.dc.html" style="height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Add to phone calendar</a>
+<p style="margin: 0; color: #c9cfcd">Your phone’s calendar sends the reminder, even when the app is closed. Tick it off on the home screen when you’ve taken it.</p>
+</div>
+<div style="margin-top: auto; padding: 16px 20px 30px"><p style="margin: 0 0 14px; font-size: 15px; color: #b0b8b6">Up the Bar doesn’t recommend supplements or doses. If you have a health condition or take medicine, ask a doctor first.</p><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button style="height: 54px; border-radius: 14px; background: #1f2423; font-weight: 700">Add another</button><button style="height: 54px; border-radius: 14px; background: #1f2423; color: #ff9d85; font-weight: 700">Remove</button></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log cardio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding-top: 40px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 4px; padding: 0 16px 0 6px"><a href="TodayResume.dc.html" aria-label="Leave, your workout stays open" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="flex: 1; margin: 0; font-size: 20px; font-weight: 700">Treadmill</h1><button onClick="{{openList}}" aria-label="All exercises in this workout" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #1f2423; font-weight: 700">4 of 4</button></div>
+<div style="padding: 6px 20px 14px"><p style="margin: 0; font-size: 27px; line-height: 1.15; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; white-space: pre-line">{{headline}}</p><p style="margin: 6px 0 0; color: #b0b8b6">{{subline}}</p></div>
+<div style="padding: 8px 20px 0"><p role="timer" style="margin: 0; font-size: 116px; line-height: 1; font-weight: 900; font-stretch: 100%; letter-spacing: -0.045em">{{clock}}</p>
+<div style="position: relative; margin-top: 18px; height: 34px; border-radius: 6px; background: #1f2423"><div style="height: 100%; width: {{pct}}; border-radius: 6px; background: #5fe0b0"></div><span style="position: absolute; top: -6px; bottom: -6px; left: {{lastAt}}; width: 3px; background: #c9cfcd"></span><span style="position: absolute; top: -6px; bottom: -6px; left: {{goalAt}}; width: 3px; background: #f3f1e7"></span></div>
+<div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))"><div><span style="display: block; font-size: 14px; color: #b0b8b6">Last time</span><span style="font-size: 22px; font-weight: 800">20:00</span></div><div><span style="display: block; font-size: 14px; color: #b0b8b6">Goal</span><span style="font-size: 22px; font-weight: 800; color: #5fe0b0">22:00</span></div><div><span style="display: block; font-size: 14px; color: #b0b8b6">Record</span><span style="font-size: 22px; font-weight: 800">{{record}}</span></div></div></div>
+<div style="margin-top: auto; background: #1f2423; border-radius: 24px 24px 0 0; padding: 14px 16px 26px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1"><span style="display: block; font-weight: 700">Speed</span><span style="font-size: 14px; color: #c9cfcd">Last time 9 km/h</span></span><button onClick="{{slow}}" aria-label="Slower" style="width: 64px; height: 56px; border-radius: 14px; background: #000000; font-size: 28px; font-weight: 600">−</button><span style="width: 74px; text-align: center; font-size: 30px; line-height: 1; font-weight: 900">{{speed}}</span><button onClick="{{fast}}" aria-label="Faster" style="width: 64px; height: 56px; border-radius: 14px; background: #000000; font-size: 28px; font-weight: 600">+</button></div>
+<button onClick="{{typeKm}}" style="height: 52px; border-radius: 14px; background: #000000; padding: 0 16px; display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 700">Distance (optional)</span><span style="font-weight: 700; color: {{kmInk}}">{{kmText}}</span></button>
+<sc-if value="{{live}}" hint-placeholder-val="{{true}}"><div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px"><button onClick="{{toggle}}" style="height: 64px; border-radius: 14px; background: #f3f1e7; color: #000000; font-size: 18px; font-weight: 800">{{toggleText}}</button><button onClick="{{save}}" style="height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">{{saveText}}</button></div><button onClick="{{typeMin}}" style="height: 40px; margin: 8px 0 -8px; width: 100%; background: transparent; font-weight: 700">Type the minutes instead</button></sc-if>
+<sc-if value="{{saved}}" hint-placeholder-val="{{false}}"><div style="height: 40px; display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 600">Saved {{clock}}</span><button onClick="{{undo}}" style="height: 40px; padding: 0 18px; border-radius: 12px; background: #f3f1e7; color: #000000; font-weight: 800">Undo</button></div><a href="DoneCardio.dc.html" style="margin-top: 12px; height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Finish workout</a></sc-if>
+</div>
+<sc-if value="{{listOpen}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">Push</h2><div style="margin: 14px 0 16px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{list}}" as="x" hint-placeholder-count="4"><button onClick="{{close}}" style="width: 100%; height: 56px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: {{x.bg}}; color: {{x.ink}}"><span style="font-size: 18px; font-weight: 800">{{x.name}}</span><span style="font-size: 15px">{{x.info}}</span></button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><a href="Library.dc.html" style="height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Swap exercise</a><a href="DoneCardio.dc.html" style="height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Do it later</a></div><a href="DoneCardio.dc.html" style="margin-top: 8px; height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; background: #f3f1e7; color: #000000">Finish workout</a></div></sc-if>
+<sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><p style="margin: 0; text-align: center; color: #c9cfcd">{{padTitle}}</p><p style="margin: 0 0 14px; text-align: center; font-size: 60px; line-height: 1.1; font-weight: 900; font-stretch: 118%; letter-spacing: -0.02em">{{padText}}<span style="font-size: 22px; font-weight: 600; letter-spacing: 0; margin-left: 6px">{{padUnit}}</span></p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{pad}}" as="k" hint-placeholder-count="12"><button onClick="{{k.tap}}" aria-label="{{k.aria}}" style="height: 60px; border-radius: 14px; background: #000000; font-size: 26px; font-weight: 700">{{k.t}}</button></sc-for></div><button onClick="{{padDone}}" style="margin-top: 8px; width: 100%; height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">{{padSave}}</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sec: 872, run: true, speed: 9, km: null, saved: false, was: 0, list: false, pad: null, mode: 'min' }; }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.run) this.setState((s) => ({ sec: s.sec + 1 })); }, 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state, LAST = 1200, GOAL = 1320, BEST = 1215, MAX = 1800, set = (o) => () => this.setState(o);
+    const mmss = (x) => Math.floor(x / 60) + ':' + String(Math.round(x % 60)).padStart(2, '0'), more = s.sec - LAST, mins = Math.floor(Math.abs(more) / 60), say = (n) => n + (n === 1 ? ' minute' : ' minutes');
+    const diff = mins ? say(mins) : Math.abs(more) + ' seconds';
+    const press = (k) => () => this.setState((q) => k === 'del' ? { pad: q.pad.slice(0, -1) } : q.pad.length > 4 || (k === '.' && q.pad.includes('.')) ? {} : { pad: q.pad + k });
+    return {
+      headline: s.saved ? (more > 0 ? diff + ' longer\nthan last time.' : more === 0 ? 'Same time as last time.' : diff + ' shorter\nthan last time.') : 'Aim for 22 minutes.\n' + (more > 0 ? 'You beat last time.' : 'Any extra time counts.'),
+      subline: 'Last time, Thu 24 Dec: 20 minutes at 9 km/h', clock: mmss(s.sec), pct: Math.min(100, (s.sec / MAX) * 100) + '%', lastAt: (LAST / MAX) * 100 + '%', goalAt: (GOAL / MAX) * 100 + '%', record: mmss(s.saved ? Math.max(BEST, s.sec) : BEST),
+      speed: s.speed.toFixed(1), slow: set({ speed: Math.max(0.5, s.speed - 0.5) }), fast: set({ speed: s.speed + 0.5 }), kmText: s.km ? s.km + ' km' : 'Add', kmInk: s.km ? '#f3f1e7' : '#5fe0b0',
+      saveText: 'Save ' + mmss(s.sec), live: !s.saved, saved: s.saved, toggle: set({ run: !s.run }), toggleText: s.run ? 'Pause' : 'Continue', save: set({ saved: true, run: false, was: s.sec }), undo: set({ saved: false, sec: s.was || s.sec }),
+      typeMin: set({ pad: '', mode: 'min', run: false }), typeKm: set({ pad: '', mode: 'km' }), padOpen: s.pad !== null, padText: s.pad || '0', padTitle: s.mode === 'km' ? 'Distance' : 'How long?', padUnit: s.mode === 'km' ? 'km' : 'minutes', padSave: s.mode === 'km' ? 'Use this distance' : 'Save this time',
+      padDone: () => { const v = Number(s.pad); this.setState({ pad: null }); if (v > 0) this.setState(s.mode === 'km' ? { km: v } : { was: s.sec, sec: Math.round(v * 60), saved: true }); },
+      pad: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map((k) => ({ t: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k === '.' ? 'Point' : k, tap: press(k) })),
+      listOpen: s.list, openList: set({ list: true }), close: set({ list: false, pad: null }),
+      list: ['Bench press', 'Overhead press', 'Plank', 'Treadmill'].map((name, i) => ({ name, info: i < 3 ? 'Done' : i === 3 ? 'Now' : 'Not started', bg: i === 3 ? '#5fe0b0' : '#000000', ink: i === 3 ? '#000000' : '#f3f1e7' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

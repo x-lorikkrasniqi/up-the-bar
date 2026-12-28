@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit exercise</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding-top: 48px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 4px; padding: 0 16px 8px 6px"><a href="Exercises.dc.html" aria-label="Back to exercises" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 20px; font-weight: 700">Edit exercise</h1></div>
+<div ref="{{box}}" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 16px 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="padding: 0 4px 2px"><label for="exname" style="display: block; font-weight: 600; margin-bottom: 8px">Name</label><input id="exname" value="{{exName}}" onChange="{{rename}}" style="width: 100%; height: 54px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #7d8785; background: transparent; color: #f3f1e7; font: 700 22px Archivo, Arial, sans-serif"></div>
+<div style="flex: none; background: #1f2423; border-radius: 16px; padding: 14px 16px"><p style="margin: 0 0 8px; font-weight: 600">Equipment</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{gear}}" as="g" hint-placeholder-count="4"><button onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="height: 46px; border-radius: 12px; font-size: 15px; font-weight: 700; background: {{g.bg}}; color: {{g.ink}}">{{g.name}}</button></sc-for></div>
+<div style="margin-top: 8px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="color: #c9cfcd">{{gearNote}}</span><sc-if value="{{isBar}}" hint-placeholder-val="{{true}}"><span style="display: flex; align-items: center"><button onClick="{{barD}}" aria-label="Less, bar weight" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">−</button><span style="width: 44px; text-align: center; font-size: 24px; font-weight: 800">{{bar}}</span><button onClick="{{barU}}" aria-label="More, bar weight" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">+</button></span></sc-if></div></div>
+<div style="flex: none; background: #1f2423; border-radius: 16px; padding: 14px 16px"><p style="margin: 0 0 8px; font-weight: 600">{{rangeName}}</p><div style="display: flex; align-items: center; justify-content: space-between"><span style="display: flex; align-items: center"><button onClick="{{loD}}" aria-label="Less, fewest reps" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">−</button><span style="width: 44px; text-align: center; font-size: 24px; font-weight: 800">{{lo}}</span><button onClick="{{loU}}" aria-label="More, fewest reps" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">+</button></span><span style="color: #c9cfcd">to</span><span style="display: flex; align-items: center"><button onClick="{{hiD}}" aria-label="Less, most reps" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">−</button><span style="width: 44px; text-align: center; font-size: 24px; font-weight: 800">{{hi}}</span><button onClick="{{hiU}}" aria-label="More, most reps" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">+</button></span></div></div>
+<div style="flex: none; background: #1f2423; border-radius: 16px; padding: 14px 16px"><p style="margin: 0 0 8px; font-weight: 600">{{addName}}</p><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><button onClick="{{pick0}}" style="height: 52px; border-radius: 12px; font-weight: 700; font-size: 18px; background: {{bg0}}; color: {{ink0}}">{{lab0}}</button><button onClick="{{pick1}}" style="height: 52px; border-radius: 12px; font-weight: 700; font-size: 18px; background: {{bg1}}; color: {{ink1}}">{{lab1}}</button><button onClick="{{pick2}}" style="height: 52px; border-radius: 12px; font-weight: 700; font-size: 18px; background: {{bg2}}; color: {{ink2}}">{{lab2}}</button><button onClick="{{pick3}}" style="height: 52px; border-radius: 12px; font-weight: 700; font-size: 18px; background: {{bg3}}; color: {{ink3}}">{{lab3}}</button><button onClick="{{openPad}}" aria-label="Type another amount" style="height: 52px; border-radius: 12px; font-weight: 700; font-size: {{labS}}; background: {{bg4}}; color: {{ink4}}">{{lab4}}</button></div></div>
+<p style="margin: 0 4px; font-size: 17px; line-height: 1.3; font-weight: 600">{{rule}}</p>
+<sc-if value="{{rests}}" hint-placeholder-val="{{true}}"><div style="flex: none; margin-top: 4px; background: #1f2423; border-radius: 16px; padding: 14px 16px"><div style="display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 600">Rest after a set</span><span style="display: flex; align-items: center"><button onClick="{{restD}}" aria-label="Less, rest time" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">−</button><span style="width: 64px; text-align: center; font-size: 24px; font-weight: 800">{{rest}}</span><button onClick="{{restU}}" aria-label="More, rest time" style="width: 44px; height: 48px; border-radius: 12px; background: #000000; font-size: 24px; font-weight: 600">+</button></span></div><p style="margin: 8px 0 0; font-size: 15px; color: #c9cfcd">{{restNote}}</p></div></sc-if>
+<div style="flex: none; background: #1f2423; border-radius: 16px; padding: 14px 16px"><label for="exnote" style="display: block; margin-bottom: 8px; font-weight: 600">Note</label><input id="exnote" value="{{note}}" onChange="{{typeNote}}" placeholder="Seat height, grip, anything to remember" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 2px solid #7d8785; background: #000000; color: #f3f1e7; font: 600 17px Archivo, Arial, sans-serif"></div>
+<button onClick="{{ask}}" style="flex: none; height: 48px; background: transparent; color: #ff9d85; font-weight: 700">Delete exercise</button>
+</div>
+<div style="margin-top: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px">
+<a href="Exercises.dc.html" style="height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Save</a></div>
+<sc-if value="{{asking}}" hint-placeholder-val="{{false}}"><button onClick="{{keep}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div role="alertdialog" aria-label="Delete this exercise?" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><h2 style="margin: 0 4px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">Delete this exercise?</h2><p style="margin: 10px 4px 18px; font-size: 17px; color: #c9cfcd">It’s removed from your workouts. Your old results stay in your calendar.</p><a href="Exercises.dc.html" style="height: 64px; border-radius: 14px; background: #ff9d85; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Delete exercise</a><button onClick="{{keep}}" style="margin-top: 8px; width: 100%; height: 54px; border-radius: 14px; background: #000000; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Keep it</button></div></sc-if>
+<sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out"><p style="margin: 0; text-align: center; color: #c9cfcd">{{addName}}</p><p style="margin: 0 0 14px; text-align: center; font-size: 60px; line-height: 1.1; font-weight: 900; font-stretch: 118%; letter-spacing: -0.02em">{{padText}}</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{pad}}" as="k" hint-placeholder-count="12"><button onClick="{{k.tap}}" aria-label="{{k.aria}}" style="height: 60px; border-radius: 14px; background: #000000; font-size: 26px; font-weight: 700">{{k.t}}</button></sc-for></div>
+<button onClick="{{padDone}}" style="margin-top: 8px; width: 100%; box-sizing: border-box; height: 64px; border-radius: 14px; background: #5fe0b0; color: #000000; font-size: 19px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Use this</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const c = p.start === 'cardio', L = p.start === 'lb'; this.box = (el) => { this.el = el; }; this.state = { own: '', pad: p.start === 'other' ? '2' : null, rest: p.start === 'more' ? 180 : 120, note: c ? '' : 'Rack on 5, feet flat', lo: c ? 20 : 8, hi: c ? 30 : 12, inc: 1, bar: L ? 45 : 20, gear: c ? 'Cardio' : 'Barbell', ask: false, name: c ? 'Treadmill' : 'Bench press' }; }
+  componentDidMount() { if (this.props.start === 'more' && this.el) this.el.scrollTop = 9999; }
+  renderVals() {
+    const s = this.state, set = (o) => () => this.setState(o), st = s.gear === 'Cardio' || s.gear === 'Timed hold' ? 5 : 1, cardio = s.gear === 'Cardio', hold = s.gear === 'Timed hold', U = this.props.start === 'lb' ? 'lb' : 'kg', I = cardio ? ['0.5', '1', '1.5', '2'] : U === 'lb' ? ['2.5', '5', '10', '20'] : ['1.25', '2.5', '5', '10'];
+    const NOTE = { Barbell: 'Bar weight (' + U + ')', Dumbbell: 'Enter the weight of one dumbbell.', Machine: 'Enter the number on the stack.', Bodyweight: 'Enter only the weight you add.', Cardio: 'You log minutes, speed and distance.', 'Timed hold': 'A timer runs while you hold.' };
+    I.push(s.own); const press = (k) => () => this.setState((q) => (k === 'del' ? { pad: q.pad.slice(0, -1) } : q.pad.length > 3 || (k === '.' && q.pad.includes('.')) ? {} : { pad: q.pad + k }));
+    const time = (r) => Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+    const o = {
+      box: this.box, rests: !cardio, rest: time(s.rest), restD: set({ rest: Math.max(15, s.rest - 15) }), restU: set({ rest: s.rest + 15 }), restNote: s.rest === 120 ? 'Same as your normal rest in Settings.' : 'Only for this exercise. Your normal rest is 2:00.', note: s.note, typeNote: (ev) => this.setState({ note: ev.target.value }),
+      exName: s.name, rename: (e) => this.setState({ name: e.target.value }), rangeName: cardio ? 'Minutes' : hold ? 'Seconds' : 'Reps', addName: cardio ? 'Speed to add (km/h)' : 'Weight to add (' + U + ')', asking: s.ask, ask: set({ ask: true }), keep: set({ ask: false }), isBar: s.gear === 'Barbell', gearNote: NOTE[s.gear], bar: s.bar, barD: set({ bar: Math.max(5, s.bar - 5) }), barU: set({ bar: Math.min(U === 'lb' ? 65 : 30, s.bar + 5) }),
+      gear: Object.keys(NOTE).map((name) => ({ name, on: name === s.gear, bg: name === s.gear ? '#f3f1e7' : '#000000', ink: name === s.gear ? '#000000' : '#f3f1e7', pick: set({ gear: name, ...((name === 'Cardio') !== cardio || (name === 'Timed hold') !== hold ? (name === 'Cardio' ? { lo: 20, hi: 30 } : name === 'Timed hold' ? { lo: 30, hi: 60 } : { lo: 8, hi: 12 }) : {}) }) })),
+      lo: s.lo, hi: s.hi,
+      loD: set({ lo: Math.max(1, s.lo - st) }), loU: set({ lo: Math.min(s.hi - st, s.lo + st) }),
+      hiD: set({ hi: Math.max(s.lo + st, s.hi - st) }), hiU: set({ hi: Math.min(120, s.hi + st) }),
+      rule: cardio ? 'When you reach ' + s.hi + ' minutes, go ' + I[s.inc] + ' km/h faster and start again at ' + s.lo + '.' : 'When every set reaches ' + s.hi + (hold ? ' seconds' : ' reps') + ', add ' + I[s.inc] + ' ' + U + ' and start again at ' + s.lo + '.'
+    };
+    Object.assign(o, { padOpen: s.pad !== null, padText: s.pad || '0', openPad: set({ pad: '' }), close: set({ pad: null }), padDone: () => this.setState(Number(s.pad) > 0 ? { own: String(Number(s.pad)), inc: 4, pad: null } : { pad: null }), labS: s.own ? '18px' : '15px',
+      pad: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map((k) => ({ t: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k === '.' ? 'Point' : k, tap: press(k) })) });
+    I.forEach((_, i) => { o['lab' + i] = I[i]; o['pick' + i] = set({ inc: i }); o['bg' + i] = i === s.inc ? '#f3f1e7' : '#000000'; o['ink' + i] = i === s.inc ? '#000000' : '#f3f1e7'; });
+    o.lab4 = s.own || 'Other';
+    return o;
+  }
+}
+</script>
+</body>
+</html>

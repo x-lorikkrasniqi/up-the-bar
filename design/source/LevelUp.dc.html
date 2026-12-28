@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weight goes up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes rise{from{transform:translateY(100%)}}
+@keyframes load{from{transform:translateX(170px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #000000; color: #000000; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="flex: 1; background: #5fe0b0; animation: rise .45s cubic-bezier(.2,.8,.2,1); padding: 64px 20px 32px; display: flex; flex-direction: column">
+<p style="margin: 0; font-size: 20px; font-weight: 700">Bench press, 60 kg</p>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 10px; align-items: center"><span style="font-weight: 600">Set 1</span><span style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px"><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span></span><span style="text-align: right; font-size: 26px; font-weight: 800">12</span></div>
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 10px; align-items: center"><span style="font-weight: 600">Set 2</span><span style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px"><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span></span><span style="text-align: right; font-size: 26px; font-weight: 800">12</span></div>
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 10px; align-items: center"><span style="font-weight: 600">Set 3</span><span style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px"><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span><span style="height: 26px; border-radius: 3px; background: #000000"></span></span><span style="text-align: right; font-size: 26px; font-weight: 800">12</span></div>
+</div>
+<div style="margin: auto 0; display: flex; align-items: center; gap: 14px"><div style="flex: 1; height: 150px; overflow: hidden; display: flex; align-items: center" role="img" aria-label="One side of the bar with a 20 kg plate and a 1.25 kg plate"><span style="width: 44px; height: 13px; background: #000000"></span><span style="width: 11px; height: 44px; border-radius: 3px; background: #000000; margin-right: 3px"></span><span style="width: 28px; height: 146px; border-radius: 6px; background: #2f66c4; margin-right: 3px"></span><span style="width: 14px; height: 52px; border-radius: 4px; background: #ffffff; box-sizing: border-box; border: 3px solid #000000; margin-right: 3px; animation: load .4s .55s cubic-bezier(.2,.8,.2,1) backwards"></span><span style="flex: 1; height: 21px; border-radius: 0 5px 5px 0; background: #000000"></span></div><div style="width: 118px"><div style="font-weight: 600">Load each side</div><div style="font-size: 19px; line-height: 1.25; font-weight: 800; white-space: nowrap">20 + 1.25 kg</div></div></div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.12; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em">You hit 12 on every set. Next time, lift</h1>
+<p style="margin: 6px 0 0 -4px; font-size: 128px; line-height: 0.95; font-weight: 900; font-stretch: 100%; letter-spacing: -0.045em; white-space: nowrap">62.5<span style="font-size: 36px; letter-spacing: 0; margin-left: 8px">kg</span></p>
+<p style="margin: 12px 0 0; font-size: 20px; font-weight: 600">2.5 kg more, starting again at 8 reps.</p>
+<a href="LogSquat.dc.html" style="margin-top: 36px; height: 68px; border-radius: 14px; background: #000000; color: #f3f1e7; font-size: 20px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Next: Squat</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

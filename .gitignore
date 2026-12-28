@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+
+# Local working files, not part of the app
+.claude/
+CLAUDE.md
+CLAUDE.local.md

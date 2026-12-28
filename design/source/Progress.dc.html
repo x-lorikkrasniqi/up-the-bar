@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0;background:#000000}
+a{color:#f3f1e7}a:hover{color:#5fe0b0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3f1e7;outline-offset:2px}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding-top: 48px; display: flex; flex-direction: column; background: #000000; color: #f3f1e7; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="padding: 8px 20px 16px"><h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em">Progress</h1></div>
+<button onClick="{{pick}}" style="margin: 0 16px; height: 58px; padding: 0 16px; border-radius: 16px; background: #1f2423; display: flex; align-items: center; justify-content: space-between"><span style="font-size: 19px; font-weight: 800">{{name}}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button>
+<div style="padding: 18px 20px 0">
+<p style="margin: 0; font-size: 20px; font-weight: 700">{{what}}</p>
+<p style="margin: 2px 0 10px; color: #b0b8b6; font-size: 15px">{{gain}}</p>
+<svg viewBox="0 0 354 222" width="350" height="220" role="img" aria-label="{{alt}}" style="display: block; overflow: visible"><sc-for list="{{ticks}}" as="k" hint-placeholder-count="3"><g><line x1="34" x2="350" y1="{{k.y}}" y2="{{k.y}}" stroke="#39403f" stroke-width="1"></line><text x="0" y="{{k.ty}}" fill="#b0b8b6" font-size="14">{{k.t}}</text></g></sc-for><sc-if value="{{easy}}" hint-placeholder-val="{{false}}"><g><rect x="214" y="50" width="48" height="140" rx="4" fill="#39403f"></rect><text x="238" y="42" text-anchor="middle" fill="#c9cfcd" font-size="14" font-weight="600">Easy week</text><path d="{{gap}}" fill="none" stroke="#c9cfcd" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"></path></g></sc-if><path d="{{path}}" fill="none" stroke="#5fe0b0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="346" cy="{{endY}}" r="7" fill="#5fe0b0" stroke="#000000" stroke-width="3"></circle><text x="352" y="{{labY}}" text-anchor="end" fill="#f3f1e7" font-size="17" font-weight="800">{{end}}</text><text x="34" y="216" fill="#b0b8b6" font-size="14">9 Nov</text><text x="350" y="216" text-anchor="end" fill="#b0b8b6" font-size="14">24 Dec</text></svg>
+<h2 style="margin: 18px 0 8px; font-size: 20px; font-weight: 700">Records</h2>
+<sc-for list="{{records}}" as="r" hint-placeholder-count="3"><div style="display: flex; align-items: center; justify-content: space-between; padding: {{r.pad}} 0; border-top: 1px solid #39403f"><span><span style="display: block; font-weight: 600">{{r.n}}</span><span style="font-size: 14px; color: #b0b8b6">{{r.d}}</span></span><span style="font-size: 24px; font-weight: 800">{{r.v}}</span></div></sc-for>
+</div>
+<nav style="margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px 24px; background: #1f2423">
+<a href="Today.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"></path></svg><span>Today</span></a>
+<a href="Plan.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"></path></svg><span>Plan</span></a>
+<a href="Progress.dc.html" aria-current="page" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5fe0b0; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"></path></svg><span>Progress</span></a>
+<a href="Settings.dc.html" style="height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #c9cfcd; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg><span>Settings</span></a>
+</nav>
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}"><button onClick="{{close}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(0,0,0,0.65)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 22px 16px 30px; border-radius: 24px 24px 0 0; background: #1f2423; animation: up .22s ease-out; height: 640px; display: flex; flex-direction: column"><h2 style="margin: 0 4px; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 112%">Choose an exercise</h2>
+<input aria-label="Search exercises" placeholder="Search" value="{{q}}" onChange="{{type}}" style="margin: 14px 0 8px; width: 100%; height: 52px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #7d8785; background: transparent; color: #f3f1e7; font: 600 18px Archivo, Arial, sans-serif">
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none"><sc-for list="{{items}}" as="x" hint-placeholder-count="8"><button onClick="{{x.tap}}" aria-pressed="{{x.on}}" style="width: 100%; height: 58px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: {{x.bg}}; color: {{x.ink}}"><span style="font-size: 18px; font-weight: 700">{{x.name}}</span><span style="font-weight: 600">{{x.end}}</span></button></sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="margin: 16px 4px; color: #c9cfcd">You haven’t logged an exercise with that name.</p></sc-if></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: { cardio: 7, plank: 8 }[p.start] || 0, open: p.start === 'pick', q: '' }; }
+  renderVals() {
+    const E = [
+      ['Bench press', 63.3, 80, [['Heaviest weight', 'Mon 21 Dec', '60 kg'], ['Best set', 'Thu 17 Dec', '57.5 kg × 12'], ['Most lifted in one session', 'Thu 17 Dec', '2,070 kg']]],
+      ['Squat', 84, 103.3, [['Heaviest weight', 'Thu 17 Dec', '77.5 kg'], ['Best set', 'Thu 24 Dec', '77.5 kg × 10'], ['Most lifted in one session', 'Thu 24 Dec', '2,325 kg']]],
+      ['Deadlift', 101, 123.3, [['Heaviest weight', 'Mon 14 Dec', '100 kg'], ['Best set', 'Thu 24 Dec', '100 kg × 7'], ['Most lifted in one session', 'Thu 24 Dec', '1,900 kg']]],
+      ['Pull-ups', 4, 8, [['Most reps in one set', 'Thu 24 Dec', '8 reps'], ['Most reps in one session', 'Thu 24 Dec', '21 reps']]],
+      ['Overhead press', 40, 47.5, [['Heaviest weight', 'Sat 19 Dec', '37.5 kg'], ['Best set', 'Sat 26 Dec', '37.5 kg × 8'], ['Most lifted in one session', 'Sat 26 Dec', '825 kg']]],
+      ['Barbell row', 60, 70, [['Heaviest weight', 'Sat 19 Dec', '52.5 kg'], ['Best set', 'Sat 26 Dec', '52.5 kg × 10'], ['Most lifted in one session', 'Sat 26 Dec', '1,470 kg']]],
+      ['Lunge', 22, 28, [['Heaviest weight', 'Sat 19 Dec', '21 kg'], ['Best set', 'Sat 26 Dec', '21 kg × 10'], ['Most lifted in one session', 'Sat 26 Dec', '1,176 kg']]],
+      ['Treadmill', 12, 20, [['Last time', 'Thu 24 Dec', '20:00'], ['Longest time', 'Thu 17 Dec', '20:15'], ['Longest distance', 'Thu 24 Dec', '3 km'], ['Fastest speed', 'Thu 24 Dec', '9 km/h']], ' min', 'Longest time'],
+      ['Plank', 20, 45, [['Last time', 'Thu 24 Dec', '0:45, 0:40, 0:35'], ['Longest hold', 'Thu 17 Dec', '0:46'], ['Longest in one session', 'Thu 24 Dec', '2:00']], ' s', 'Longest hold']
+    ];
+    const easy = this.props.start === 'easy', SHAPE = [63.3, 66.7, 70, 66.5, 70, 73.5, 71.5, 75.2, 77, 74.8, 78.6, 80.5, 76, 80].map((v) => (v - 63.3) / 16.7), s = this.state;
+    const [name, lo, hi, rec, own, title] = E[s.i], reps = name === 'Pull-ups', unit = own || (reps ? ' reps' : ' kg'), vals = SHAPE.map((k) => (reps ? Math.round(lo + k * (hi - lo)) : lo + k * (hi - lo)));
+    const step = [2, 5, 10, 20].find((x) => Math.floor(lo / x) * x + 2 * x >= hi * 0.985), base = Math.floor(lo / step) * step;
+    const y = (v) => Math.round((190 - ((v - base) / (2 * step)) * 136) * 10) / 10, hits = E.map((e, i) => [e, i]).filter(([e]) => e[0].toLowerCase().includes(s.q.trim().toLowerCase()));
+    return {
+      name, what: title ? title : reps ? 'Most reps in one set' : 'Estimated one-rep max', gain: 'Up ' + Math.round((hi - lo) * 10) / 10 + unit + ' since 9 November', alt: 'Line chart: ' + name + ' goes from ' + lo + unit + ' on 9 November to ' + hi + unit + ' on 24 December',
+      ticks: [0, 1, 2].map((k) => ({ t: base + k * step, y: 190 - 68 * k, ty: 195 - 68 * k })), easy, gap: 'M202 ' + y(vals[7]) + ' L274 ' + y(vals[10]), path: 'M' + vals.map((v, i) => 34 + 24 * i + ' ' + y(v)).filter((_, i) => !easy || i < 8 || i > 9).join(' L').replace(easy ? ' L274 ' : '~', easy ? ' M274 ' : '~'), endY: y(hi), labY: y(hi) - 16, end: hi + unit,
+      records: rec.map(([n, d, v]) => ({ n, d, v, pad: rec.length > 3 ? '3px' : '9px' })), open: s.open, pick: () => this.setState({ open: true }), close: () => this.setState({ open: false }), q: s.q, type: (e) => this.setState({ q: e.target.value }), none: !hits.length,
+      items: hits.map(([e, i]) => ({ name: e[0], end: e[2] + (e[4] || (e[0] === 'Pull-ups' ? ' reps' : ' kg')), on: i === s.i, bg: i === s.i ? '#5fe0b0' : 'transparent', ink: i === s.i ? '#000000' : '#f3f1e7', tap: () => this.setState({ i, open: false, q: '' }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
