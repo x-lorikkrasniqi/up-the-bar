@@ -1,0 +1,52 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.button-large,
+.button-medium {
+  width: 100%;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.button-large {
+  height: 64px;
+}
+
+.button-medium {
+  height: 56px;
+}
+
+.button-small {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.button-main {
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.button-light {
+  background: var(--text);
+  color: var(--on-light);
+}
+
+.button-quiet {
+  background: var(--panel);
+}
+
+.button-dark {
+  background: var(--background);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

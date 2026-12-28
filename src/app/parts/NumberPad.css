@@ -1,0 +1,46 @@
+.pad-title {
+  text-align: center;
+  color: var(--muted-on-panel);
+}
+
+.pad-value {
+  margin-bottom: 14px;
+  text-align: center;
+  font-size: 60px;
+  line-height: 1.1;
+  font-weight: 900;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+.pad-value span {
+  margin-left: 6px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.pad-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pad-keys button {
+  height: 60px;
+  border-radius: 14px;
+  background: var(--background);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.pad-done {
+  margin-top: 8px;
+}
+
+/* Short phones: keep the whole pad on the screen. */
+@media (max-height: 520px) {
+  .pad-keys button {
+    height: 48px;
+  }
+}

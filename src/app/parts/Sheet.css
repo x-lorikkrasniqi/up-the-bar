@@ -1,0 +1,44 @@
+.sheet {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: hidden;
+}
+
+.sheet::backdrop {
+  background: none;
+}
+
+.sheet-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: var(--shade);
+}
+
+.sheet-panel {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: var(--column);
+  max-height: calc(100% - var(--safe-top) - 24px);
+  margin: 0 auto;
+  padding: 22px 16px max(30px, calc(var(--safe-bottom) + 4px));
+  border-radius: 24px 24px 0 0;
+  background: var(--panel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  animation: sheet-up 0.22s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}

@@ -1,0 +1,37 @@
+body {
+  overflow: hidden;
+}
+
+.app {
+  max-width: var(--column);
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The design leaves 48 px for the phone's clock. In a browser there is no clock to clear. */
+  padding-top: max(24px, calc(var(--safe-top) + 1px));
+}
+
+.screen-head {
+  min-height: 60px;
+  padding: 0 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.screen-head h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}

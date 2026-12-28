@@ -1,0 +1,35 @@
+/* The only place for colours. Values come from docs/SPEC.md. */
+:root {
+  --background: #000000;
+  --panel: #1f2423;
+  --line: #39403f;
+  --text: #f3f1e7;
+  --muted: #b0b8b6;
+  --muted-on-panel: #c9cfcd;
+  --last-time: #7d8785;
+  --mint: #5fe0b0;
+  --easy: #c9cfcd;
+  --danger: #ff9d85;
+  --on-light: #000000;
+  --shade: rgb(0 0 0 / 0.65);
+
+  --plate-kg-25: #e5533f;
+  --plate-kg-20: #4a86e8;
+  --plate-kg-15: #ffc629;
+  --plate-kg-10: #3fae6a;
+  --plate-kg-5: #f3f1e7;
+  --plate-kg-2-5: #e5533f;
+  --plate-kg-1-25: #dfe6e6;
+
+  --plate-lb-45: #4a86e8;
+  --plate-lb-35: #ffc629;
+  --plate-lb-25: #3fae6a;
+  --plate-lb-10: #f3f1e7;
+  --plate-lb-5: #e5533f;
+  --plate-lb-2-5: #dfe6e6;
+
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --column: 430px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

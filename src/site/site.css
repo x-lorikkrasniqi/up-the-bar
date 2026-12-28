@@ -1,0 +1,36 @@
+@import '../styles/base.css';
+
+main {
+  min-height: 100dvh;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+p {
+  margin: 8px 0 28px;
+  color: var(--muted);
+}
+
+main a {
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--on-light);
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+}
