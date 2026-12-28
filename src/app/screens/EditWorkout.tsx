@@ -105,7 +105,7 @@ export function RangeSteppers({ low, high, big, onChange }: {
   onChange: (range: { low: number; high: number }) => void
 }) {
   return (
-    <div className="between">
+    <div className="between range">
       <Stepper big={big} name="fewest reps" value={String(low)} canLess={low > 1} canMore={low < high - 1}
         onLess={() => onChange({ low: low - 1, high })} onMore={() => onChange({ low: low + 1, high })} />
       <span className="range-to">to</span>

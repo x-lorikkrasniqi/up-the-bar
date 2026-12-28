@@ -6,7 +6,7 @@
 
 .log-inside {
   height: 100%;
-  padding-top: max(16px, calc(var(--safe-top) - 7px));
+  padding-top: max(8px, var(--safe-top));
   display: flex;
   flex-direction: column;
 }
@@ -187,8 +187,8 @@
 
 .load {
   flex: 1 0 auto;
-  min-height: 98px;
-  padding: 4px 20px;
+  min-height: 88px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -223,7 +223,7 @@
   flex: none;
   position: relative;
   z-index: 2;
-  padding: 14px 16px max(26px, calc(var(--safe-bottom) + 4px));
+  padding: 14px 16px max(26px, var(--safe-bottom));
   border-radius: 24px 24px 0 0;
   background: var(--panel);
   display: flex;
@@ -409,7 +409,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: max(60px, calc(var(--safe-top) + 37px)) 20px 0;
+  padding: max(40px, calc(var(--safe-top) + 25px)) 20px 0;
   background: var(--mint);
   color: var(--on-light);
   animation: record-drop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -464,7 +464,7 @@
 
 .rest-full-inside,
 .rest-go {
-  padding: max(40px, calc(var(--safe-top) + 17px)) 16px max(30px, calc(var(--safe-bottom) + 4px));
+  padding: max(20px, calc(var(--safe-top) + 5px)) 16px max(30px, var(--safe-bottom));
   display: flex;
   flex-direction: column;
 }
@@ -522,7 +522,7 @@
 
 .rest-go .rest-go-word {
   margin: auto 0;
-  font-size: min(250px, 40dvh);
+  font-size: min(250px, 40dvh, 65vw);
   line-height: 0.9;
   font-weight: 900;
   letter-spacing: -0.06em;
@@ -620,6 +620,18 @@
   resize: none;
 }
 
+/* An installed app is as high as the phone minus the clock. Keep the plates in view there too. */
+@media (max-height: 820px) {
+  .set {
+    height: 52px;
+  }
+
+  .log-panel {
+    gap: 10px;
+    padding-top: 12px;
+  }
+}
+
 /* Short phones: more room for the sets. */
 @media (max-height: 700px) {
   .log-headline {
@@ -637,7 +649,7 @@
   .log-panel {
     gap: 8px;
     padding-top: 10px;
-    padding-bottom: max(12px, calc(var(--safe-bottom) + 4px));
+    padding-bottom: max(12px, var(--safe-bottom));
   }
 
   .rest-clock {

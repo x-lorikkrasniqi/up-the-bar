@@ -79,6 +79,11 @@
   margin-top: 20px;
 }
 
+/* Fits next to each other on a 360 px phone. */
+.between.range {
+  gap: 4px;
+}
+
 .range-to {
   color: var(--muted-on-panel);
 }

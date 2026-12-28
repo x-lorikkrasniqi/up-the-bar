@@ -1,5 +1,15 @@
+html,
 body {
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* An installed iPhone app shows this colour behind the clock, so mint screens stay mint to the top. */
+@media (max-width: 430px) {
+  html:has(.up, .summary, .rest-go, .record) {
+    background: var(--mint);
+  }
 }
 
 .app {
@@ -7,17 +17,19 @@ body {
   max-width: var(--column);
   height: 100dvh;
   margin: 0 auto;
+  background: var(--background);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-/* The design leaves 48 px for the phone's clock. In a browser there is no clock to clear. */
+/* The 48 px at the top of the design are the phone's clock. The phone or browser usually keeps that
+   space itself. If the page does reach behind the clock, the safe area takes its place. Never both. */
 .screen,
 .page {
   flex: 1;
   min-height: 0;
-  padding-top: max(24px, calc(var(--safe-top) + 1px));
+  padding-top: max(12px, var(--safe-top));
 }
 
 .screen {
@@ -42,7 +54,7 @@ body {
 
 .page-foot {
   flex: none;
-  padding: 12px 16px max(24px, calc(var(--safe-bottom) + 4px));
+  padding: 12px 16px max(24px, var(--safe-bottom));
 }
 
 .page-foot-tabs {

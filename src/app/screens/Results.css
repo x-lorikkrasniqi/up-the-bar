@@ -13,7 +13,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: max(32px, calc(var(--safe-top) + 17px)) 20px 8px;
+  padding: max(20px, calc(var(--safe-top) + 5px)) 20px 8px;
   display: flex;
   flex-direction: column;
 }
@@ -135,7 +135,7 @@
 }
 
 .summary-head {
-  padding: max(40px, calc(var(--safe-top) + 17px)) 20px 22px;
+  padding: max(20px, calc(var(--safe-top) + 5px)) 20px 22px;
   background: var(--mint);
   color: var(--on-light);
 }
