@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isStuck, nextTime, repButtons, setsNextTime, type Past } from './goals'
+import {
+  blockNumbers, firstRepShown, isStuck, nextTime, repNumbers, setsNextTime, type Past,
+} from './goals'
 import { barbell, bodyweight } from './testdata'
 import type { Unit } from './types'
 
@@ -95,16 +97,47 @@ describe('stuck', () => {
   })
 })
 
-describe('rep buttons', () => {
-  it('are five numbers around the goal, inside the range', () => {
-    expect(repButtons(10, range)).toEqual([8, 9, 10, 11, 12])
-    expect(repButtons(12, range)).toEqual([8, 9, 10, 11, 12])
-    expect(repButtons(16, { low: 12, high: 20 })).toEqual([14, 15, 16, 17, 18])
-    expect(repButtons(8, { low: 5, high: 8 })).toEqual([5, 6, 7, 8, 9])
+describe('rep row', () => {
+  it('has every number from 1 to 30, or higher when needed', () => {
+    expect(repNumbers(range)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
+    expect(repNumbers({ low: 20, high: 40 }).at(-1)).toBe(40)
+    expect(repNumbers(range, 35).at(-1)).toBe(35)
   })
 
-  it('always have the goal, also below the range', () => {
-    expect(repButtons(5, range)).toContain(5)
-    expect(repButtons(1, range)[0]).toBe(1)
+  it('opens around the goal, inside the range', () => {
+    expect(firstRepShown(10, range)).toBe(8)
+    expect(firstRepShown(12, range)).toBe(8)
+    expect(firstRepShown(16, { low: 12, high: 20 })).toBe(14)
+    expect(firstRepShown(8, { low: 5, high: 8 })).toBe(5)
+  })
+
+  it('opens around 6 after 5 reps in a range of 8 to 12', () => {
+    const goal = nextTime(past([5, 5, 5]), range, 'kg', barbell).goal(0)
+    expect(goal).toBe(6)
+    expect(firstRepShown(goal, range)).toBe(4)
+  })
+
+  it('always shows the goal in the first five', () => {
+    for (let low = 1; low < 50; low++) {
+      for (let high = low + 1; high <= 50; high++) {
+        for (let goal = 1; goal <= high; goal++) {
+          const first = firstRepShown(goal, { low, high })
+          expect(first).toBeGreaterThan(0)
+          expect(goal - first).toBeGreaterThanOrEqual(0)
+          expect(goal - first).toBeLessThan(5)
+        }
+      }
+    }
+  })
+})
+
+describe('coloured blocks', () => {
+  it('show the range', () => {
+    expect(blockNumbers(range, [])).toEqual([8, 9, 10, 11, 12])
+    expect(blockNumbers(range, [10, 11, 15])).toEqual([8, 9, 10, 11, 12])
+  })
+
+  it('start lower when reps or a goal are below the range', () => {
+    expect(blockNumbers(range, [5, 6, 9])).toEqual([5, 6, 7, 8, 9, 10, 11, 12])
   })
 })

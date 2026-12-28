@@ -380,8 +380,40 @@
 
 .log-reps {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* "Other" is as wide as one of six buttons, like in the design. */
+  grid-template-columns: minmax(0, 1fr) calc((100% - 30px) / 6);
   gap: 6px;
+}
+
+/* Five numbers and 16 px of the next one, which stops before "Other". The 5 px leave room for the focus ring. */
+.rep-row {
+  position: relative;
+  min-width: 0;
+  margin: -5px 0 -5px -5px;
+  padding: 5px 0 5px 5px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 46px) / 5);
+  gap: 6px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 5px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.rep-row::-webkit-scrollbar {
+  display: none;
+}
+
+.rep-row button {
+  scroll-snap-align: start;
+  touch-action: pan-x;
+}
+
+.rep-row button:last-child {
+  margin-right: 5px;
 }
 
 .log-reps button {

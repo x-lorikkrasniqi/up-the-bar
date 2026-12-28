@@ -4,10 +4,10 @@ import {
 } from '../../db/actions'
 import { coach, restLabel } from '../../logic/coach'
 import { clock } from '../../logic/dates'
-import { nextTime } from '../../logic/goals'
+import { firstRepShown, nextTime, repNumbers } from '../../logic/goals'
 import { REPS, WEIGHT } from '../../logic/pad'
 import { platesPerSide } from '../../logic/plates'
-import { buttonsFor, moveLater, nextItem, openSession, recordsOf, viewOf, type View } from '../../logic/session'
+import { moveLater, nextItem, openSession, recordsOf, viewOf, type View } from '../../logic/session'
 import { count, inSentence, weightText } from '../../logic/text'
 import type { Data, Item, Session } from '../../logic/types'
 import { clean } from '../../logic/units'
@@ -22,6 +22,7 @@ import { NumberPad } from '../parts/NumberPad'
 import { PageHead } from '../parts/PageHead'
 import { Sheet } from '../parts/Sheet'
 import { unlockSound } from '../sound'
+import { RepRow } from './RepRow'
 import { SetRows } from './SetRows'
 import './Log.css'
 
@@ -212,16 +213,15 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
                   {canWarm && <button type="button" className="log-warm" onClick={() => setOpen('warm')}>Warm-up</button>}
                 </div>
                 <div className="log-reps">
-                  {buttonsFor(view, active).map((reps) => {
-                    const kind = view.last && reps === goal ? 'goal' : reps === last ? 'last' : ''
-                    return (
-                      <button key={reps} type="button" className={kind && `log-reps-${kind}`} onClick={() => void save(reps)}
-                        aria-label={`Save ${count(reps, 'rep')}${kind === 'goal' ? ', your goal' : kind === 'last' ? ', like last time' : ''}`}>
-                        <span>{reps}</span>
-                        {kind && <small>{kind}</small>}
-                      </button>
-                    )
-                  })}
+                  <RepRow
+                    set={active}
+                    numbers={repNumbers(view, last)}
+                    first={firstRepShown(goal, view)}
+                    goal={goal}
+                    showGoal={view.last !== undefined}
+                    last={last}
+                    onSave={(reps) => void save(reps)}
+                  />
                   <button type="button" className="log-reps-other" aria-label="Type another number of reps" onClick={() => setOpen('reps')}>
                     Other
                   </button>

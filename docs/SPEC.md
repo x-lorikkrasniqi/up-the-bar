@@ -49,7 +49,11 @@ Example: 60 kg for 10, 9, 8 in range 8 to 12. Next goals: 11, 10, 9. After 12, 1
 
 ## Logging
 
-- Five rep buttons around the goal, plus "Other", which opens a number pad. The goal button is mint. Last time's number has an outline.
+- The rep buttons are a row that swipes sideways, with every number from 1 to 30, or higher when the range or last time is higher. "Other" stays at the right end and opens a number pad. The goal button is mint. Last time's number has an outline.
+- The row opens with the goal in view: five numbers and a small part of the next one. When last time was below the range, it opens around that lower goal. After 5 reps in a range of 8 to 12, the goal is 6. After each saved set, it moves to the goal of the next set.
+- Only a clear tap saves a set. A swipe, or a touch that stops a moving row, never does.
+- With a keyboard, the row is one Tab stop. The arrow keys, Home and End move inside it, and Enter saves.
+- The coloured blocks show the range. When reps or a goal are below the range, the blocks start at the lowest one.
 - One tap saves the set, starts the rest timer and moves to the next set. "Undo" shows for 6 seconds and also brings back the timer.
 - Tapping an earlier set lets you change it.
 - Every tap is saved to the database at once. Closing the app never loses a set, and Home offers "Continue workout".

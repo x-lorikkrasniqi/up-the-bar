@@ -91,8 +91,18 @@ export function isStuck(past: Past[]): boolean {
   return count >= 3
 }
 
-/** The five rep buttons, around the goal. */
-export function repButtons(goal: number, { low, high }: Range): number[] {
-  const from = goal < low ? Math.max(1, goal - 2) : Math.max(low, Math.min(high - 4, goal - 2))
-  return [0, 1, 2, 3, 4].map((i) => from + i)
+/** Every number in the rep row: 1 to 30, or higher when the range or last time is higher. */
+export function repNumbers({ high }: Range, last = 0): number[] {
+  return Array.from({ length: Math.max(30, high, last) }, (_, i) => i + 1)
+}
+
+/** The number at the left when the row opens. The goal is always one of the five from here. */
+export function firstRepShown(goal: number, { low, high }: Range): number {
+  return goal < low ? Math.max(1, goal - 2) : Math.max(low, Math.min(high - 4, goal - 2))
+}
+
+/** The coloured blocks: the range, and lower when any of these reps are below it. */
+export function blockNumbers({ low, high }: Range, reps: number[]): number[] {
+  const from = Math.max(1, Math.min(low, ...reps))
+  return Array.from({ length: high - from + 1 }, (_, i) => from + i)
 }

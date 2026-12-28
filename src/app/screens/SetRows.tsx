@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { blockNumbers } from '../../logic/goals'
 import type { View } from '../../logic/session'
 
 /** One row for each set: last time on top, today below. */
@@ -9,8 +10,9 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
   useEffect(() => {
     if (active > 0) list.current?.querySelector('.set[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }, [active])
-  const cells = Array.from({ length: high - low + 1 }, (_, i) => low + i)
-  // A number above every cell, or above every second one, and so on.
+  const shown = rows.flatMap((row) => [row.done?.reps, row.last, last && !row.done ? row.goal : undefined])
+  const cells = blockNumbers({ low, high }, shown.filter((reps) => reps !== undefined))
+  // A number above every cell, or above every second one, and so on. The bottom of the range always has one.
   const every = Math.ceil(cells.length / 7)
   const style = { '--cells': cells.length, '--gap': cells.length > 15 ? '1px' : '3px' }
   return (
@@ -18,8 +20,8 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
       <div className="sets-head" aria-hidden="true">
         <span>Set</span>
         <div className="sets-cells">
-          {cells.map((reps, i) => (
-            <span key={reps}>{i % every === 0 ? reps : ''}</span>
+          {cells.map((reps) => (
+            <span key={reps}>{(reps - low) % every === 0 ? reps : ''}</span>
           ))}
         </div>
         <div className="sets-numbers"><span>Last</span><span>Today</span></div>

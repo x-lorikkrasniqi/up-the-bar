@@ -1,4 +1,4 @@
-import { isStuck, nextTime, reachedTop, repButtons, setsNextTime, workingSet, type Next, type Past } from './goals'
+import { isStuck, nextTime, reachedTop, setsNextTime, workingSet, type Next, type Past } from './goals'
 import { findRecords } from './records'
 import type { Data, Exercise, Item, Session, SetRow, Unit, Workout, WorkoutExercise } from './types'
 import { convert, show } from './units'
@@ -199,8 +199,6 @@ export function moveLater(data: Data, session: Session): Pick<Session, 'items' |
   items.splice(items.map(isOpen).lastIndexOf(true) + 1, 0, item)
   return { items, current: next.id }
 }
-
-export const buttonsFor = (view: View, index: number) => repButtons(view.rows[index]?.goal ?? view.low, view)
 
 /** Records from normal sessions. */
 export function recordsOf(data: Data): Map<string, SetRow> {
