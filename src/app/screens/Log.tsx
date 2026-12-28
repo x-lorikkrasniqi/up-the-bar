@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   changeItem, doItLater, finishWorkout, openItem, saveNote, saveSet, setRest, undoSet, type Undo,
 } from '../../db/actions'
-import { coach } from '../../logic/coach'
+import { coach, restLabel } from '../../logic/coach'
 import { clock } from '../../logic/dates'
 import { nextTime } from '../../logic/goals'
 import { REPS, WEIGHT } from '../../logic/pad'
@@ -125,8 +125,11 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const warm = warmUps(weight, gear)
   const canWarm = !undo && !picked && view.last !== undefined && view.sets.length === 0 && warm.length > 0
   const nextView = next && viewOf(data, session, next)
-  const nextUp = logging
-    ? `Next: set ${active + 1}, ${inSentence(weightText(weight, unit, gear.equipment))}` + (view.last ? `, goal ${goal}` : '')
+  const restFor = restLabel(view, nextView?.exercise.name)
+  // Always about the next set to do, also while an earlier set is open to change it.
+  const nextUp = !view.done
+    ? `Next: set ${view.active + 1}, ${inSentence(weightText(view.weight, unit, gear.equipment))}` +
+      (view.last ? `, goal ${rows[view.active]!.goal}` : '')
     : nextView
       ? `Next: ${inSentence(nextView.exercise.name)}, ${inSentence(weightText(nextView.weight, unit, nextView.gear.equipment))}` +
         (nextView.last ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
@@ -173,8 +176,8 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
           {left > 0 && (
             <div className="rest">
               <div className="rest-row">
-                <button type="button" className="rest-open" aria-label="Show the rest timer full screen" onClick={() => setFull(true)}>
-                  <span className="rest-label">Rest <Icon name="expand" size={16} /></span>
+                <button type="button" className="rest-open" aria-label={`${restFor}, show the timer full screen`} onClick={() => setFull(true)}>
+                  <span className="rest-label"><span>{restFor}</span><Icon name="expand" size={16} /></span>
                   <span className="rest-clock">{clock(left)}</span>
                 </button>
                 <button type="button" aria-label="15 seconds less" onClick={() => changeRest(-15)}>−15</button>
@@ -257,7 +260,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
         <div className={share === 100 ? 'rest-full rest-full-whole' : 'rest-full'}>
           <div className="rest-full-level" style={{ height: `${share}%` }} />
           <div className="rest-full-inside">
-            <p>Rest</p>
+            <p>{restFor}</p>
             <div className="rest-full-clock" role="timer" aria-label={`${clock(left)} left`}>
               <span>{Math.floor(left / 60)}:</span>
               <span>{String(left % 60).padStart(2, '0')}</span>
@@ -276,8 +279,8 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
           <p role="status">Rest is over</p>
           <p className="rest-go-word">Go</p>
           <p>{nextUp}</p>
-          <Button kind="dark" autoFocus onClick={logging ? () => setFull(false) : moveOn.act}>
-            {logging ? 'Log this set' : moveOn.text}
+          <Button kind="dark" autoFocus onClick={view.done ? moveOn.act : () => setFull(false)}>
+            {view.done ? moveOn.text : 'Log this set'}
           </Button>
         </div>
       )}

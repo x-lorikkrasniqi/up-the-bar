@@ -11,6 +11,12 @@ export interface Words {
   subline: string
 }
 
+/** Above the timer: what the rest is for. */
+export function restLabel(view: Pick<View, 'active' | 'done'>, nextName: string | undefined): string {
+  if (!view.done) return `Rest before set ${view.active + 1}`
+  return nextName ? `Rest before ${nextName}` : 'Rest'
+}
+
 const sum = (reps: number[]) => reps.reduce((all, n) => all + n, 0)
 
 /** The big text above the sets. `index` is the set that is open. */

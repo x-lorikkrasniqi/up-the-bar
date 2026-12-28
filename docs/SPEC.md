@@ -60,6 +60,8 @@ Example: 60 kg for 10, 9, 8 in range 8 to 12. Next goals: 11, 10, 9. After 12, 1
 - Save the end time, not a counter, so it is right after the app was in the background.
 - Normal rest is 2:00 and can be changed in Settings. Each exercise can have its own rest. -15, +15 and Skip change only the current rest.
 - It also starts after the last set of an exercise, with the rest time of the exercise just finished. The small timer shows above the "Next" button and keeps running when the next exercise opens. It does not start after the last set of the whole workout.
+- The timer says what the rest is for: "Rest before set 2", or "Rest before Squat" after the last set of an exercise. The full-screen timer uses the same words.
+- Only saving reps starts the timer. Changing the weight never does.
 - Alert: Sound, Vibrate or Off. Hide Vibrate when the phone does not support it. Play the sound with Web Audio, started by a tap.
 - Settings says that it cannot ring while the phone is locked or another app is open.
 

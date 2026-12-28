@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coach, compare } from './coach'
+import { coach, compare, restLabel } from './coach'
 import { nextTime } from './goals'
 import {
   hasSetsLeft, homeToday, moveLater, nextItem, nextWorkout, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
@@ -98,6 +98,11 @@ describe('during a workout', () => {
     expect(log([])).toBe(true)
     expect(log([8, 7])).toBe(true)
     expect(log([8, 7, 6])).toBe(false)
+  })
+
+  it('says what the rest is for', () => {
+    expect(restLabel({ active: 1, done: false }, 'Squat')).toBe('Rest before set 2')
+    expect(restLabel({ active: -1, done: true }, 'Squat')).toBe('Rest before Squat')
   })
 
   it('cannot move the only exercise that is left', () => {
