@@ -1,0 +1,220 @@
+.progress-pick {
+  width: calc(100% - 32px);
+  min-height: 58px;
+  margin: 0 16px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.progress-pick span {
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  padding: 18px 20px 0;
+}
+
+.progress h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.progress p {
+  margin: 2px 0 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.progress .progress-records {
+  margin: 18px 0 8px;
+}
+
+.progress dl {
+  margin: 0;
+}
+
+.progress dl div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress dt {
+  font-weight: 600;
+}
+
+.progress dt span {
+  display: block;
+  font-size: 14px;
+  line-height: 21.6px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.progress dd {
+  margin: 0;
+  flex: none;
+  font-size: min(24px, 6.2vw);
+  font-weight: 800;
+}
+
+/* The chart */
+
+.chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.chart line,
+.progress-empty line {
+  stroke: var(--line);
+}
+
+.chart text {
+  fill: var(--muted);
+  font-size: 14px;
+}
+
+.chart .chart-end {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.chart .chart-line {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart circle {
+  fill: var(--mint);
+  stroke: var(--background);
+  stroke-width: 3;
+}
+
+.chart rect {
+  fill: var(--line);
+}
+
+.chart .chart-easy text {
+  fill: var(--easy);
+  font-weight: 600;
+}
+
+.chart .chart-dots {
+  fill: none;
+  stroke: var(--easy);
+  stroke-width: 3;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+/* Choose an exercise */
+
+.pick {
+  height: min(588px, calc(100dvh - var(--safe-top) - 24px - 22px - max(30px, var(--safe-bottom))));
+  display: flex;
+  flex-direction: column;
+}
+
+.pick .field {
+  flex: none;
+  height: 52px;
+  margin: 14px 0 8px;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.pick-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pick-list button {
+  width: 100%;
+  min-height: 58px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.pick-list button:focus-visible {
+  outline-offset: -3px;
+}
+
+.pick-list [aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.pick-list b {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pick-list span {
+  flex: none;
+  font-weight: 600;
+}
+
+.pick-list p {
+  margin: 16px 4px;
+  color: var(--muted-on-panel);
+}
+
+/* Before the first workout */
+
+.progress-empty svg {
+  display: block;
+  width: 100%;
+  max-height: 34dvh;
+}
+
+.progress-empty path {
+  stroke: var(--last-time);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 13;
+}
+
+.progress-empty circle {
+  fill: var(--mint);
+}
+
+.progress-empty h2 {
+  margin-top: 28px;
+  font-size: 28px;
+  line-height: 1.12;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.progress-empty p {
+  margin-top: 10px;
+  font-size: 17px;
+  color: var(--muted-on-panel);
+}

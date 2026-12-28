@@ -20,6 +20,8 @@ export type Route =
   | { page: Tab }
   | { page: 'log' | 'plates' | 'exercises' }
   | { page: 'up' | 'summary' | 'workout' | 'new-workout' | 'exercise' | 'past'; id: string }
+  /** Progress of one exercise. Without an id, it opens the first one. */
+  | { page: 'progress'; id: string }
   /** A forgotten workout on a day. */
   | { page: 'add-past'; id: string; day: string }
   | { page: 'setup'; id: SetupStep }
@@ -34,6 +36,7 @@ function readTarget(name = '', id = ''): Target | null {
 /** Reads an address like `#/workout/full-body-a`. Anything unknown opens Today. */
 export function readRoute(hash: string): Route {
   const [page = '', ...rest] = hash.replace(/^#\/?/, '').split('/').map(decode)
+  if (page === 'progress' && rest[0]) return { page, id: rest[0] }
   const tab = TABS.find((name) => name === page)
   if (tab) return { page: tab }
   if (page === 'log' || page === 'plates' || page === 'exercises') return { page }

@@ -161,9 +161,11 @@ export function readBackup(file: string): Backup | BackupProblem {
   try {
     value = JSON.parse(file)
   } catch {
-    return 'not-a-backup'
+    // A backup that was cut off, for example by a download that stopped.
+    return file.trimStart().startsWith(`{"app":"${BACKUP_APP}"`) ? 'damaged' : 'not-a-backup'
   }
   if (!isObject(value) || value.app !== BACKUP_APP || !Number.isInteger(value.version)) return 'not-a-backup'
+  if ((value.version as number) < 1) return 'damaged'
   if ((value.version as number) > BACKUP_VERSION) return 'too-new'
   const isFirstVersion = value.version === 1
   // The first test version of step 2 had no missed or moved days yet.

@@ -1,6 +1,7 @@
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
+  down: 'M5 9l7 7 7-7',
   tick: 'M5 12.5l5 5L19 7',
   close: 'M6 6l12 12M18 6L6 18',
   pencil: 'M4 20l1-5L16 4l4 4L9 19z',

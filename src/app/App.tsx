@@ -17,6 +17,7 @@ import { Log } from './screens/Log'
 import { AddPast, PastWorkout } from './screens/PastWorkout'
 import { Plan } from './screens/Plan'
 import { Plates } from './screens/Plates'
+import { ProgressPage } from './screens/ProgressPage'
 import { Setup } from './screens/Setup'
 import { SettingsPage } from './screens/SettingsPage'
 import { Summary } from './screens/Summary'
@@ -102,14 +103,7 @@ function Pages({ data }: { data: Data }) {
       case 'settings':
         return <SettingsPage data={data} update={update} />
       case 'progress':
-        return (
-          <main className="screen">
-            <header className="screen-head">
-              <h1>Progress</h1>
-              {update}
-            </header>
-          </main>
-        )
+        return <ProgressPage data={data} id={'id' in route ? route.id : undefined} update={update} />
       default:
         return <Today data={data} update={update} />
     }

@@ -41,6 +41,13 @@ describe('backup', () => {
     expect(readBackup(changed((b) => { b.version = 3 }))).toBe('too-new')
   })
 
+  it('says when a backup is cut off', () => {
+    const file = JSON.stringify(full())
+    expect(readBackup(file.slice(0, -1))).toBe('damaged')
+    expect(readBackup(file.slice(0, 40))).toBe('damaged')
+    expect(readBackup(changed((b) => { b.version = 0 }))).toBe('damaged')
+  })
+
   it('refuses a damaged backup', () => {
     const damaged = [
       changed((b) => { b.sets[0]!.reps = -1 }),

@@ -77,7 +77,7 @@ export function SettingsPage({ data, update }: { data: Data; update: ReactNode }
           <div>
             <Button kind="light" size="medium" onClick={() => {
               setMessage('')
-              exportBackup().catch(() => setMessage('The export didn’t work. Try again.'))
+              exportBackup(data).catch(() => setMessage('The export didn’t work. Try again.'))
             }}>
               Export backup
             </Button>
