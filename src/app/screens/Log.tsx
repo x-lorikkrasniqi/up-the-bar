@@ -4,10 +4,10 @@ import {
 } from '../../db/actions'
 import { coach, restLabel } from '../../logic/coach'
 import { clock } from '../../logic/dates'
-import { firstRepShown, nextTime, repNumbers } from '../../logic/goals'
+import { firstRepShown, nextTime, repNumbers, weightIn } from '../../logic/goals'
 import { REPS, WEIGHT } from '../../logic/pad'
 import { platesPerSide } from '../../logic/plates'
-import { moveLater, nextItem, openSession, recordsOf, viewOf, type View } from '../../logic/session'
+import { moveLater, nextItem, openSession, openSet, recordsOf, viewOf, type View } from '../../logic/session'
 import { count, inSentence, weightText } from '../../logic/text'
 import type { Data, Item, Session } from '../../logic/types'
 import { clean } from '../../logic/units'
@@ -41,9 +41,7 @@ export function Log({ data }: { data: Data }) {
 type Open = 'weight' | 'reps' | 'list' | 'warm' | 'note' | null
 
 function LogItem({ data, session, item }: { data: Data; session: Session; item: Item }) {
-  const view = viewOf(data, session, item)
-  const { exercise, gear, unit, rows, low } = view
-  const body = gear.equipment === 'bodyweight'
+  const saved = viewOf(data, session, item)
 
   const [open, setOpen] = useState<Open>(null)
   const [full, setFull] = useState(false)
@@ -52,6 +50,10 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const [undo, setUndo] = useState<Undo | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
   const locked = useRef(false)
+
+  const view = picked ? openSet(saved, picked.index, picked.weight) : saved
+  const { exercise, gear, unit, rows, low, weight } = view
+  const body = gear.equipment === 'bodyweight'
   const close = () => setOpen(null)
 
   useEffect(() => {
@@ -73,7 +75,6 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
 
   const active = picked?.index ?? view.active
   const logging = active >= 0
-  const weight = picked?.weight ?? view.weight
   const goal = rows[active]?.goal ?? low
   const last = rows[active]?.last
   const restSeconds = exercise.rest ?? data.settings.rest
@@ -95,11 +96,11 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
     locked.current = true
     setTimeout(() => (locked.current = false), 400)
     unlockSound()
-    const saved = await saveSet(session, item, { index: active, weight, unit, reps }, restSeconds)
-    if (!saved) return
+    const result = await saveSet(session, item, { index: active, weight, unit, reps }, restSeconds)
+    if (!result) return
     setPicked(null)
-    setUndo(saved)
-    setFlash(saved.set.id)
+    setUndo(result)
+    setFlash(result.set.id)
   }
 
   const takeBack = async () => {
@@ -129,8 +130,8 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const restFor = restLabel(view, nextView?.exercise.name)
   // Always about the next set to do, also while an earlier set is open to change it.
   const nextUp = !view.done
-    ? `Next: set ${view.active + 1}, ${inSentence(weightText(view.weight, unit, gear.equipment))}` +
-      (view.last ? `, goal ${rows[view.active]!.goal}` : '')
+    ? `Next: set ${saved.active + 1}, ${inSentence(weightText(saved.weight, unit, gear.equipment))}` +
+      (view.last ? `, goal ${saved.rows[saved.active]!.goal}` : '')
     : nextView
       ? `Next: ${inSentence(nextView.exercise.name)}, ${inSentence(weightText(nextView.weight, unit, nextView.gear.equipment))}` +
         (nextView.last ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
@@ -157,7 +158,12 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
 
         <div className="log-body">
           <div className="log-words">
-            <p className="log-headline">{words.headline}</p>
+            <p className="log-headline">
+              {words.headline.split('\n').map((line) => (
+                <span key={line} className={words.rule && line.length > 21 ? 'log-headline-long' : ''}>{line}</span>
+              ))}
+            </p>
+            {words.rule && <p className="log-rule">{words.rule}</p>}
             <p className="log-subline">{keepTogether(words.subline)}</p>
             <button type="button" className="log-note" onClick={() => setOpen('note')}
               aria-label={exercise.note ? `Note: ${exercise.note}, tap to change` : 'Add a note'}>
@@ -167,8 +173,8 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
           </div>
           <SetRows view={view} active={active} onPick={(i) => {
             const done = rows[i]?.done
-            if (done) setPicked({ index: i, weight: done.unit === unit ? done.weight : view.weight })
-            else setPicked(i === view.active ? null : { index: i, weight: view.weight })
+            if (done) setPicked({ index: i, weight: weightIn(done, unit, gear) })
+            else setPicked(i === saved.active ? null : { index: i, weight: saved.weight })
           }} />
           <Load view={view} weight={weight} />
         </div>
@@ -199,7 +205,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
                   {body ? (
                     <span className="log-weight-body">{weightText(weight, unit, 'bodyweight')}</span>
                   ) : (
-                    <><span className="log-weight-number">{weight}</span><span className="log-weight-unit">{unit}</span></>
+                    <><span className={String(weight).length > 4 ? 'log-weight-number log-weight-long' : 'log-weight-number'}>{weight}</span><span className="log-weight-unit">{unit}</span></>
                   )}
                 </button>
                 <button type="button" aria-label={`${clean(plus - weight)} ${unit} more`} onClick={() => setWeight(plus)}>+</button>

@@ -21,9 +21,13 @@ The two workouts that are ready to use. 3 sets of each exercise.
 1. Goal for each set = last time's reps for that set + 1, never above the top of the range.
 2. No last time for a set: the goal is the bottom of the range.
 3. When every set reaches the top of the range, the weight goes up by the exercise's step next time, and every goal goes back to the bottom of the range.
-4. Any extra rep counts as progress, even if the goal was not reached.
+4. Any extra rep with the same weight as last time counts as progress, even if the goal was not reached.
 5. If weights were mixed in one session, use the weight of most sets, and the heavier one in a tie. The weight goes up only if every set was at that weight or heavier. **(default)**
 6. A set added by hand counts as a normal set next time.
+7. With another weight than last time, the weight is compared, not the reps. A set with another weight is left out when reps are counted.
+   - Heavier: progress. The goal is the bottom of the range. Say "2.5 kg more than last time", never "reps behind".
+   - Lighter: no progress, also with extra reps. Say "2.5 kg less than last time". The goal stays last time's reps + 1.
+8. The log screen, the end of an exercise and the summary all follow these rules.
 
 Example: 60 kg for 10, 9, 8 in range 8 to 12. Next goals: 11, 10, 9. After 12, 12, 12: 62.5 kg for 8, 8, 8.
 
@@ -54,6 +58,8 @@ Example: 60 kg for 10, 9, 8 in range 8 to 12. Next goals: 11, 10, 9. After 12, 1
 - Only a clear tap saves a set. A swipe, or a touch that stops a moving row, never does.
 - With a keyboard, the row is one Tab stop. The arrow keys, Home and End move inside it, and Enter saves.
 - The coloured blocks show the range. When reps or a goal are below the range, the blocks start at the lowest one.
+- The goal shows the weight: "Aim for 60 kg × 11". Bodyweight exercises keep "Aim for 9 reps". The line below says how it goes, or how the weight differs from last time.
+- Under it, one line says when the weight goes up: "12 reps on every set, then 62.5 kg", with the range, step and plates of the exercise. It does not show the first time, when there is no goal yet.
 - One tap saves the set, starts the rest timer and moves to the next set. "Undo" shows for 6 seconds and also brings back the timer.
 - Tapping an earlier set lets you change it.
 - Every tap is saved to the database at once. Closing the app never loses a set, and Home offers "Continue workout".

@@ -53,20 +53,26 @@ export interface Next {
   goal: (index: number) => number
 }
 
+/** The weight of a set in today's unit. It is rounded only when the unit changed. */
+export function weightIn(set: Pick<DoneSet, 'weight' | 'unit'>, unit: Unit, gear: Gear): number {
+  return set.unit === unit ? clean(set.weight) : roundWeight(convert(set.weight, set.unit, unit), gear)
+}
+
+/** The goal for one set. With more weight than last time, it starts at the bottom of the range. */
+export function goalFor(last: Past, range: Range, index: number, heavierThanLast: boolean): number {
+  const reps = last.sets.find((set) => set.index === index)?.reps
+  return heavierThanLast || reps === undefined ? range.low : Math.min(range.high, reps + 1)
+}
+
 /** What to do next time, worked out from last time. */
 export function nextTime(last: Past, range: Range, unit: Unit, gear: Gear): Next {
-  const working = workingSet(last.sets)
-  const lastWeight =
-    working.unit === unit ? clean(working.weight) : roundWeight(convert(working.weight, working.unit, unit), gear)
+  const lastWeight = weightIn(workingSet(last.sets), unit, gear)
   const up = reachedTop(last, range.high)
   return {
     lastWeight,
     up,
     weight: up ? heavier(lastWeight, gear) : lastWeight,
-    goal: (index) => {
-      const reps = last.sets.find((set) => set.index === index)?.reps
-      return up || reps === undefined ? range.low : Math.min(range.high, reps + 1)
-    },
+    goal: (index) => goalFor(last, range, index, up),
   }
 }
 

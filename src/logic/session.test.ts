@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { coach, compare, restLabel } from './coach'
 import { nextTime } from './goals'
 import {
-  hasSetsLeft, homeToday, moveLater, nextItem, nextWorkout, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
+  hasSetsLeft, homeToday, moveLater, nextItem, nextWorkout, openSet, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
 } from './session'
 import { plan, train } from './testdata'
 import type { Data, Session } from './types'
@@ -77,7 +77,8 @@ describe('during a workout', () => {
     const view = viewOf(data, session, session.items[0]!)
     expect(view.active).toBe(1)
     expect(coach(view, session, 1, null)).toEqual({
-      headline: 'Aim for 10 reps.\n1 rep ahead so far.',
+      headline: 'Aim for 60 kg × 10.\n1 rep ahead so far.',
+      rule: '12 reps on every set, then 62.5 kg',
       subline: 'Last Full body A, Tue 1 Dec: 60 kg for 10, 9, 8',
     })
   })
@@ -116,7 +117,7 @@ describe('during a workout', () => {
     const { session } = open(data)
     const view = viewOf(data, session, session.items[0]!)
     expect(view.weight).toBe(62.5)
-    expect(coach(view, session, 0, null).headline).toBe('New weight: 62.5 kg.\nAim for 8 reps.')
+    expect(coach(view, session, 0, null).headline).toBe('Aim for 62.5 kg × 8.\n2.5 kg more than last time.')
   })
 
   it('offers a lighter weight when stuck, until it is answered', () => {
@@ -128,6 +129,72 @@ describe('during a workout', () => {
     expect(viewOf(data, session, item).lighter).toBe(55)
     expect(viewOf(data, session, { ...item, stayed: true }).lighter).toBeNull()
     expect(viewOf(data, session, { ...item, weight: 55 }).lighter).toBeNull()
+  })
+})
+
+describe('another weight than last time', () => {
+  // Last time: 60 kg for 10, 9, 8. Range 8 to 12, step 2.5 kg.
+  const words = (weight: number, done: { weight: number; reps: number[] } = { weight: 60, reps: [] }) => {
+    const before = train(plan(), 1, 'a', bench([10, 9, 8]))
+    const { data, session } = open(train(before, 3, 'a', { 'bench-press': done }, { finishedAt: null }))
+    const view = viewOf(data, session, { ...session.items[0]!, weight })
+    return { ...coach(view, session, view.active, null), goals: view.rows.map((row) => row.goal) }
+  }
+
+  it('heavier: says how much, and starts at the bottom of the range', () => {
+    expect(words(62.5)).toMatchObject({
+      headline: 'Aim for 62.5 kg × 8.\n2.5 kg more than last time.',
+      rule: '12 reps on every set, then 65 kg',
+      goals: [8, 8, 8],
+    })
+  })
+
+  it('heavier: never says "reps behind"', () => {
+    expect(words(62.5, { weight: 62.5, reps: [6] }).headline).toBe('Aim for 62.5 kg × 8.\n2.5 kg more than last time.')
+    // Back at the old weight, the heavier set is left out.
+    expect(words(60, { weight: 62.5, reps: [6] }).headline).toBe('Aim for 60 kg × 10.\nAny extra rep counts.')
+  })
+
+  it('lighter: says how much, and does not count extra reps', () => {
+    expect(words(57.5, { weight: 57.5, reps: [15] })).toMatchObject({
+      headline: 'Aim for 57.5 kg × 10.\n2.5 kg less than last time.',
+      rule: '12 reps on every set, then 60 kg',
+    })
+    expect(words(60, { weight: 57.5, reps: [15] }).headline).toBe('Aim for 60 kg × 10.\nAny extra rep counts.')
+  })
+
+  it('also when an earlier set is changed', () => {
+    const before = train(plan(), 1, 'a', bench([10, 9, 8]))
+    const { data, session } = open(train(before, 3, 'a', bench([11]), { finishedAt: null }))
+    const view = openSet(viewOf(data, session, session.items[0]!), 0, 65)
+    expect(coach(view, session, 0, null).headline).toBe('Aim for 65 kg × 8.\n5 kg more than last time.')
+    expect(view.rows.map((row) => row.goal)).toEqual([8, 10, 9])
+  })
+
+  it('keeps the goal in reps for bodyweight exercises', () => {
+    const before = train(plan(), 1, 'a', { 'pull-ups': { weight: 0, reps: [8, 7, 6] } })
+    const { data, session } = open(train(before, 3, 'a', { 'pull-ups': { weight: 0, reps: [] } }, { finishedAt: null }))
+    const item = { ...session.items[0]!, low: 6, high: 10 }
+    expect(coach(viewOf(data, session, item), session, 0, null)).toMatchObject({
+      headline: 'Aim for 9 reps.\nAny extra rep counts.',
+      rule: '10 reps on every set, then +2.5 kg',
+    })
+    expect(coach(viewOf(data, session, { ...item, weight: 2.5 }), session, 0, null)).toMatchObject({
+      headline: 'Aim for 6 reps.\n2.5 kg more than last time.',
+      rule: '10 reps on every set, then +5 kg',
+    })
+  })
+
+  it('uses the step, the plates and the unit of the exercise for the next weight', () => {
+    const data = train(plan(), 1, 'a', bench([10, 9, 8]))
+    const inPounds = { ...data, settings: { ...data.settings, unit: 'lb' as const } }
+    const big = { ...data, settings: { ...data.settings, plates: { ...data.settings.plates, kg: [20, 10, 5] } } }
+    const rule = (from: Data) => {
+      const now = open(train(from, 3, 'a', bench([]), { finishedAt: null }))
+      return coach(viewOf(now.data, now.session, now.session.items[0]!), now.session, 0, null).rule
+    }
+    expect(rule(inPounds)).toBe('12 reps on every set, then 135 lb')
+    expect(rule(big)).toBe('12 reps on every set, then 70 kg')
   })
 })
 
@@ -157,5 +224,34 @@ describe('summary', () => {
     expect(say([12, 12, 12], 55)).toBe('5 kg less')
     expect(say([10, 9, 8])).toBe('Same as last time')
     expect(say([10, 9, 7])).toBe('1 fewer rep')
+  })
+
+  const finish = (sets: [weight: number, reps: number][]) => {
+    const base = train(plan(), 1, 'a', bench([10, 9, 8]))
+    const trained = train(base, 3, 'a', bench(sets.map(([, reps]) => reps)))
+    const now = trained.sets.map((set) => (set.sessionId === 's3' ? { ...set, weight: sets[set.index]![0] } : set))
+    const data = { ...trained, sets: now }
+    const { session } = open(data)
+    const { view, next } = summaryOf(data, session).lines[0]!
+    return { ...compare(view, next.lastWeight), next, end: coach(view, session, -1, next) }
+  }
+
+  it('does not call extra reps with a lighter weight progress', () => {
+    expect(finish([[57.5, 15], [57.5, 15], [57.5, 15]])).toMatchObject({ short: '2.5 kg less', better: false })
+    expect(finish([[57.5, 11], [57.5, 9], [57.5, 9]]).end.headline).toBe('2.5 kg less than last time.')
+    expect(finish([[60, 10], [60, 9], [50, 20]])).toMatchObject({ short: 'Same as last time', better: false })
+  })
+
+  it('does not call fewer reps with a heavier weight worse', () => {
+    expect(finish([[62.5, 6], [62.5, 6], [62.5, 5]])).toMatchObject({ short: '2.5 kg more', better: true })
+    expect(finish([[62.5, 6], [62.5, 6], [62.5, 5]]).end.headline).toBe('2.5 kg more than last time.')
+    expect(finish([[62.5, 5], [60, 10], [60, 8]])).toMatchObject({ short: '1 more rep', better: true })
+  })
+
+  it('takes the next goal from the weight that was really lifted', () => {
+    const { next } = finish([[62.5, 8], [62.5, 7], [62.5, 6]])
+    expect([next.weight, ...[0, 1, 2].map(next.goal)]).toEqual([62.5, 9, 8, 7])
+    const lighter = finish([[55, 12], [55, 12], [55, 12]]).next
+    expect([lighter.weight, lighter.goal(0)]).toEqual([57.5, 8])
   })
 })

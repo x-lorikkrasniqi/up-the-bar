@@ -35,7 +35,22 @@
   font-weight: 800;
   font-stretch: 112%;
   letter-spacing: -0.01em;
-  white-space: pre-line;
+}
+
+.log-headline span {
+  display: block;
+}
+
+/* Long lines get smaller, so the goal stays two lines. */
+.log-headline .log-headline-long {
+  font-size: min(23px, 5.6vw);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.log-rule {
+  margin-top: 4px;
+  font-weight: 600;
 }
 
 .log-subline {
@@ -336,6 +351,11 @@
   font-weight: 900;
   font-stretch: 120%;
   letter-spacing: -0.02em;
+}
+
+/* 102.5 and 101.25 stay clear of the + button on a 360 px phone. */
+.log-weight-number.log-weight-long {
+  font-size: min(46px, 9.4vw);
 }
 
 .log-weight-unit {
@@ -677,7 +697,19 @@
 }
 
 /* An installed app is as high as the phone minus the clock. Keep the plates in view there too. */
-@media (max-height: 820px) {
+@media (max-height: 860px) {
+  .log-words {
+    padding-block: 2px 8px;
+  }
+
+  .log-rule {
+    margin-top: 2px;
+  }
+
+  .log-subline {
+    margin-top: 2px;
+  }
+
   .set {
     height: 52px;
   }
@@ -695,7 +727,13 @@
   }
 
   .log-words {
-    padding-block: 0 12px;
+    padding-block: 0 4px;
+  }
+
+  .log-rule,
+  .log-subline {
+    margin-top: 0;
+    line-height: 1.25;
   }
 
   .set {

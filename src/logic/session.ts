@@ -1,7 +1,7 @@
-import { isStuck, nextTime, reachedTop, setsNextTime, workingSet, type Next, type Past } from './goals'
+import { goalFor, isStuck, nextTime, reachedTop, setsNextTime, workingSet, type Next, type Past } from './goals'
 import { findRecords } from './records'
 import type { Data, Exercise, Item, Session, SetRow, Unit, Workout, WorkoutExercise } from './types'
-import { convert, show } from './units'
+import { clean, convert, show } from './units'
 import { gearOf, roundWeight, startWeight, tenPercentLess, type Gear } from './weights'
 
 export const openSession = (data: Data) => data.sessions.find((session) => session.finishedAt === null)
@@ -127,6 +127,17 @@ export interface View {
   lighter: number | null
 }
 
+/** How much more than last time this weight is. Below 0 means lighter. */
+export const overLast = (next: Next, weight: number) => clean(weight - next.lastWeight)
+
+/** The same view with one set open at its own weight, for example an earlier set that is being changed. */
+export function openSet(view: View, index: number, weight: number): View {
+  const { last, next } = view
+  if (!last || !next) return { ...view, weight }
+  const goal = goalFor(last, view, index, overLast(next, weight) > 0)
+  return { ...view, weight, rows: view.rows.map((row) => (row.index === index ? { ...row, goal } : row)) }
+}
+
 export function viewItem(
   data: Data,
   item: Omit<Item, 'id'> & { id?: string },
@@ -142,17 +153,17 @@ export function viewItem(
   const next = last && nextTime(last, item, unit, gear)
   const sets = data.sets.filter((set) => set.itemId === item.id).sort((a, b) => a.index - b.index)
   const size = Math.max(item.sets, ...sets.map((set) => set.index + 1))
-  const rows = Array.from({ length: size }, (_, index): Row => ({
-    index,
-    done: sets.find((set) => set.index === index),
-    last: last?.sets.find((set) => set.index === index)?.reps,
-    goal: next?.goal(index) ?? low,
-  }))
-  const active = rows.findIndex((row) => !row.done)
   let weight = next?.weight ?? firstWeight(data, exercise, gear, unit)
   if (item.weight !== null) {
     weight = item.unit === unit ? item.weight : roundWeight(convert(item.weight, item.unit, unit), gear)
   }
+  const rows = Array.from({ length: size }, (_, index): Row => ({
+    index,
+    done: sets.find((set) => set.index === index),
+    last: last?.sets.find((set) => set.index === index)?.reps,
+    goal: last && next ? goalFor(last, item, index, overLast(next, weight) > 0) : low,
+  }))
+  const active = rows.findIndex((row) => !row.done)
   const untouched = sets.length === 0 && item.weight === null && !item.stayed
   return {
     exercise, gear, unit, low, high, last, next, weight, rows, sets, active,
