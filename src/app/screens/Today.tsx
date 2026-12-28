@@ -16,6 +16,7 @@ import { Button } from '../parts/Button'
 import { EasySheet } from '../parts/EasySheet'
 import { EasyStrip } from '../parts/EasyStrip'
 import { Sheet } from '../parts/Sheet'
+import { Tiles } from './Tiles'
 import './Today.css'
 
 export function Today({ data, update }: { data: Data; update: ReactNode }) {
@@ -43,6 +44,7 @@ export function Today({ data, update }: { data: Data; update: ReactNode }) {
           </section>
         </>
       )}
+      <Tiles data={data} today={today} home={home} />
       {update && <div className="today-update">{update}</div>}
     </main>
   )

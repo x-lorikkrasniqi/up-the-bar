@@ -50,7 +50,7 @@ function build(workoutId: string | null, name: string, items: Omit<Item, 'id'>[]
 }
 
 /** Ask the phone not to clear the workouts when it needs space. */
-function keepStorage() {
+export function keepStorage() {
   void navigator.storage?.persist?.().catch(() => false)
 }
 

@@ -79,6 +79,13 @@ export function longDate(day: string): string {
   return `${weekday(day)} ${date.getDate()} ${MONTHS[date.getMonth()]!}`
 }
 
+/** 9 November, or 9 Nov */
+export const dayMonth = (day: string, short = false) => `${parse(day).getDate()} ${short ? monthName(day).slice(0, 3) : monthName(day)}`
+
+/** Adds the year when the day is so long ago that it could be another one. */
+export const withYear = (text: string, day: string, today: string) =>
+  daysBetween(day, today) > 330 ? `${text} ${day.slice(0, 4)}` : text
+
 /** Mon 4 to Sun 10 January, or Mon 28 December to Sun 3 January */
 export function dateRange(first: string, last: string): string {
   const start = first.slice(0, 7) === last.slice(0, 7) ? `${weekday(first)} ${parse(first).getDate()}` : longDate(first)
