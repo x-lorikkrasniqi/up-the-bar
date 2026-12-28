@@ -3,20 +3,76 @@ body {
 }
 
 .app {
+  position: relative;
   max-width: var(--column);
   height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* The design leaves 48 px for the phone's clock. In a browser there is no clock to clear. */
+.screen,
+.page {
+  flex: 1;
+  min-height: 0;
+  padding-top: max(24px, calc(var(--safe-top) + 1px));
 }
 
 .screen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 16px;
+}
+
+/* A page with a fixed top and a fixed main button. Only the middle scrolls. */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* The design leaves 48 px for the phone's clock. In a browser there is no clock to clear. */
-  padding-top: max(24px, calc(var(--safe-top) + 1px));
+  padding: 2px 20px 12px;
+}
+
+.page-foot {
+  flex: none;
+  padding: 12px 16px max(24px, calc(var(--safe-bottom) + 4px));
+}
+
+.page-foot-tabs {
+  padding-bottom: 12px;
+}
+
+.page-head {
+  flex: none;
+  padding: 0 16px 8px 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-head a {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-head h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
 }
 
 .screen-head {
@@ -34,4 +90,131 @@ body {
   font-weight: 800;
   font-stretch: 112%;
   letter-spacing: -0.01em;
+}
+
+.screen-text {
+  padding: 0 20px;
+  color: var(--muted);
+}
+
+/* Parts used on more than one screen */
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.card-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice {
+  height: 48px;
+  border-radius: 12px;
+  background: var(--background);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--on-light);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid var(--last-time);
+  border-radius: 14px;
+  background: var(--background);
+  color: inherit;
+  font: 700 22px var(--font);
+}
+
+.field::placeholder {
+  color: var(--last-time);
+  opacity: 1;
+}
+
+.tick {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--last-time);
+  border-radius: 10px;
+  color: var(--on-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tick .icon {
+  stroke-width: 3.4;
+}
+
+[aria-pressed='true'] > .tick {
+  border: 0;
+  background: var(--mint);
+}
+
+.danger-link {
+  height: 48px;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.sheet h2 {
+  margin: 0 4px;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-stretch: 112%;
+  overflow-wrap: anywhere;
+}
+
+.sheet-text {
+  margin: 10px 4px 18px;
+  font-size: 17px;
+  color: var(--muted-on-panel);
+}
+
+.sheet-note {
+  margin: 8px 4px 14px;
+  color: var(--muted-on-panel);
+}
+
+.sheet .button + .button {
+  margin-top: 8px;
 }

@@ -1,46 +1,102 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { tabFromHash, type Tab } from '../logic/tabs'
+import { readRoute, TABS, type Tab } from '../logic/routes'
+import { openSession } from '../logic/session'
+import type { Data } from '../logic/types'
+import { useData, useHash, useRestAlert, useWorkoutMode } from './hooks'
 import { Button } from './parts/Button'
 import { TabBar } from './parts/TabBar'
+import { EditExercise } from './screens/EditExercise'
+import { EditWorkout } from './screens/EditWorkout'
+import { Exercises } from './screens/Exercises'
+import { LevelUp } from './screens/LevelUp'
+import { Library } from './screens/Library'
+import { Log } from './screens/Log'
+import { Plan } from './screens/Plan'
+import { Plates } from './screens/Plates'
+import { SettingsPage } from './screens/SettingsPage'
+import { Summary } from './screens/Summary'
+import { Today } from './screens/Today'
 import './App.css'
 
-// A page to try the shared parts. Only in `npm run dev`, never in the real app.
-const PartsPage = import.meta.env.DEV ? lazy(() => import('./screens/PartsPage')) : null
-
-const TITLES: Record<Tab, string> = { today: 'Today', plan: 'Plan', progress: 'Progress', settings: 'Settings' }
-
-function onHashChange(callback: () => void) {
-  window.addEventListener('hashchange', callback)
-  return () => window.removeEventListener('hashchange', callback)
+export function App() {
+  const data = useData()
+  if (data === null) return <div className="app" />
+  if (data === undefined) {
+    return (
+      <div className="app">
+        <main className="screen">
+          <header className="screen-head">
+            <h1>The app can’t open your workouts</h1>
+          </header>
+          <p className="screen-text">Close the app and open it again. Private browsing can also stop it from saving.</p>
+        </main>
+      </div>
+    )
+  }
+  return <Pages data={data} />
 }
 
-export function App() {
-  const hash = useSyncExternalStore(onHashChange, () => window.location.hash)
-  const tab = tabFromHash(hash)
+function Pages({ data }: { data: Data }) {
+  const hash = useHash()
+  const route = readRoute(hash)
+  const session = openSession(data)
+  useRestAlert(session?.rest ?? null, data.settings.alert)
+  useWorkoutMode(session !== undefined)
   const {
     needRefresh: [updateReady],
     updateServiceWorker,
   } = useRegisterSW()
 
+  // Never during a workout, because it reloads the app.
+  const update = updateReady && !session && (
+    <Button kind="light" size="small" onClick={() => void updateServiceWorker()}>
+      Update
+    </Button>
+  )
+
+  const page = () => {
+    switch (route.page) {
+      case 'log':
+        return <Log data={data} />
+      case 'up':
+        return <LevelUp data={data} itemId={route.id} />
+      case 'summary':
+        return <Summary data={data} sessionId={route.id} />
+      case 'plates':
+        return <Plates settings={data.settings} />
+      case 'exercises':
+        return <Exercises data={data} />
+      case 'workout':
+        return <EditWorkout key={route.id} data={data} id={route.id} />
+      case 'exercise':
+        return <EditExercise key={route.id} data={data} id={route.id} />
+      case 'new-exercise':
+        return <EditExercise data={data} target={route.target} />
+      case 'library':
+        return <Library data={data} target={route.target} />
+      case 'plan':
+        return <Plan data={data} update={update} />
+      case 'settings':
+        return <SettingsPage data={data} update={update} />
+      case 'progress':
+        return (
+          <main className="screen">
+            <header className="screen-head">
+              <h1>Progress</h1>
+              {update}
+            </header>
+          </main>
+        )
+      default:
+        return <Today data={data} update={update} />
+    }
+  }
+
+  const tab: Tab | null = route.page === 'exercises' ? 'plan' : (TABS.find((name) => name === route.page) ?? null)
   return (
     <div className="app">
-      <main key={tab} className="screen">
-        <header className="screen-head">
-          <h1>{TITLES[tab]}</h1>
-          {updateReady && (
-            <Button kind="light" size="small" onClick={() => void updateServiceWorker()}>
-              Update
-            </Button>
-          )}
-        </header>
-        {PartsPage && hash === '#/parts' && (
-          <Suspense>
-            <PartsPage />
-          </Suspense>
-        )}
-      </main>
-      <TabBar current={tab} />
+      {page()}
+      {tab && <TabBar current={tab} />}
     </div>
   )
 }

@@ -50,3 +50,17 @@
   opacity: 0.4;
   cursor: default;
 }
+
+.button-danger {
+  background: var(--danger);
+  color: var(--on-light);
+}
+
+.button-plain {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+a.button {
+  text-decoration: none;
+}

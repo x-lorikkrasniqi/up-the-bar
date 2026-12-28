@@ -8,11 +8,13 @@ interface Props {
   onMore: () => void
   canLess?: boolean
   canMore?: boolean
+  /** Bigger, for Settings and sheets. */
+  big?: boolean
 }
 
-export function Stepper({ name, value, onLess, onMore, canLess = true, canMore = true }: Props) {
+export function Stepper({ name, value, onLess, onMore, canLess = true, canMore = true, big = false }: Props) {
   return (
-    <div className="stepper" role="group" aria-label={name}>
+    <div className={big ? 'stepper stepper-big' : 'stepper'} role="group" aria-label={name}>
       <button type="button" aria-label={`Less, ${name}`} aria-disabled={!canLess} onClick={() => canLess && onLess()}>
         −
       </button>

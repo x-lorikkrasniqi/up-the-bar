@@ -1,0 +1,229 @@
+/* Plan */
+
+.screen-head.plan-head h1 {
+  font-size: 28px;
+}
+
+.plan-workouts {
+  padding: 0 20px;
+}
+
+.plan-workouts h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.plan-workouts > a:not(.button) {
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.plan-workouts a > span {
+  min-width: 0;
+}
+
+.plan-workouts b {
+  display: block;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.plan-workouts span span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plan-workouts > .button {
+  height: 46px;
+  margin-top: 4px;
+}
+
+/* All exercises */
+
+.exercises a {
+  min-height: 72px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.exercises b {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.exercises span span {
+  color: var(--muted);
+}
+
+/* Add exercises */
+
+.library-search {
+  flex: none;
+  padding: 0 16px 12px;
+}
+
+.library-search .field {
+  height: 52px;
+  font-size: 18px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.library-filters {
+  flex: none;
+  padding: 3px 16px 10px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.library-filters .choice {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+}
+
+.library-filters .choice[aria-pressed='false'] {
+  background: var(--panel);
+}
+
+.library button {
+  width: 100%;
+  min-height: 64px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.library b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.library b + span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.library .tick {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.library p {
+  margin: 20px 0;
+  color: var(--muted-on-panel);
+}
+
+.library-foot {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+
+.library-foot .button-main {
+  font-size: min(19px, 4.8vw);
+}
+
+/* My plates */
+
+.plates > p {
+  margin-bottom: 12px;
+  color: var(--muted-on-panel);
+}
+
+.plates > button {
+  width: 100%;
+  height: 62px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
+.plates-picture {
+  width: 44px;
+}
+
+.plates-picture span {
+  display: block;
+  border-radius: 4px;
+}
+
+.plates button b {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.plates [aria-checked='false'] b {
+  color: var(--muted);
+}
+
+.plates [aria-checked='false'] .plates-picture {
+  opacity: 0.3;
+}
+
+.switch {
+  width: 58px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 17px;
+  background: var(--mint);
+}
+
+.switch span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--on-light);
+  transform: translateX(24px);
+  transition: transform 0.15s;
+}
+
+[aria-checked='false'] .switch {
+  background: var(--line);
+}
+
+[aria-checked='false'] .switch span {
+  background: var(--muted-on-panel);
+  transform: none;
+}
+
+.plates-jump {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.plates-jump b {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.plates-jump p {
+  margin-top: 4px;
+  color: var(--muted);
+}

@@ -1,0 +1,239 @@
+import { dayOf } from '../logic/dates'
+import { LIBRARY } from '../logic/library'
+import { moveLater, newItem, openSession, planItems } from '../logic/session'
+import type { Exercise, Item, Rest, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
+import { db } from './db'
+import { readAll, refresh } from './store'
+
+/** Works without https too, unlike `crypto.randomUUID`. */
+export const newId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+
+export async function saveSettings(change: Partial<Settings>) {
+  await db.settings.bulkPut(Object.entries(change).map(([key, value]) => ({ key, value })))
+}
+
+export async function chooseToday(workoutId: string) {
+  const at = Date.now()
+  await saveSettings({ todayChoice: { date: dayOf(at), workoutId, at } })
+}
+
+// Sessions
+
+async function write(work: () => Promise<void>) {
+  await db.transaction('rw', db.tables, work)
+  await refresh()
+}
+
+function build(workoutId: string | null, name: string, items: Omit<Item, 'id'>[], exerciseId?: string): Session {
+  const now = Date.now()
+  const all = items.map((item) => ({ ...item, id: newId() }))
+  return {
+    id: newId(),
+    workoutId,
+    name,
+    date: dayOf(now),
+    startedAt: now,
+    finishedAt: null,
+    easy: false,
+    items: all,
+    current: (all.find((item) => item.exerciseId === exerciseId) ?? all[0])!.id,
+    rest: null,
+  }
+}
+
+/** Ask the phone not to clear the workouts when it needs space. */
+function keepStorage() {
+  void navigator.storage?.persist?.().catch(() => false)
+}
+
+/** Starts a workout from the plan. When one is already open, that one stays. */
+export async function startWorkout(workoutId: string, exerciseId?: string) {
+  keepStorage()
+  await write(async () => {
+    const data = await readAll()
+    const workout = data.workouts.find((one) => one.id === workoutId)
+    const items = planItems(data, workoutId)
+    if (openSession(data) || !workout || items.length === 0) return
+    await db.sessions.add(build(workoutId, workout.name, items, exerciseId))
+  })
+}
+
+export async function startEmptyWorkout(exerciseIds: string[]) {
+  keepStorage()
+  await write(async () => {
+    await ensureExercises(exerciseIds)
+    const data = await readAll()
+    const items = itemsFor(data, exerciseIds, null)
+    if (!openSession(data) && items.length > 0) await db.sessions.add(build(null, 'Empty workout', items))
+  })
+}
+
+function itemsFor(data: Awaited<ReturnType<typeof readAll>>, exerciseIds: string[], workoutId: string | null) {
+  return exerciseIds.flatMap((id) => {
+    const exercise = data.exercises.find((one) => one.id === id)
+    return exercise ? [newItem(data, exercise, workoutId, 3)] : []
+  })
+}
+
+export async function addToSession(exerciseIds: string[]) {
+  await write(async () => {
+    await ensureExercises(exerciseIds)
+    const data = await readAll()
+    const session = openSession(data)
+    if (!session) return
+    const fresh = itemsFor(data, exerciseIds, session.workoutId)
+      .filter((item) => !session.items.some((old) => old.exerciseId === item.exerciseId))
+      .map((item) => ({ ...item, id: newId() }))
+    if (fresh.length === 0) return
+    await db.sessions.update(session.id, { items: [...session.items, ...fresh], current: fresh[0]!.id, rest: null })
+  })
+}
+
+/** Only today. Sets that are already saved stay under the old exercise. */
+export async function swapExercise(exerciseId: string) {
+  await write(async () => {
+    await ensureExercises([exerciseId])
+    const data = await readAll()
+    const session = openSession(data)
+    const exercise = data.exercises.find((one) => one.id === exerciseId)
+    const index = session?.items.findIndex((item) => item.id === session.current) ?? -1
+    if (!session || !exercise || index < 0) return
+    if (session.items.some((item) => item.exerciseId === exerciseId)) return
+    const old = session.items[index]!
+    const done = data.sets.filter((set) => set.itemId === old.id).length
+    const item = { ...newItem(data, exercise, session.workoutId, old.base), id: newId() }
+    const items = [...session.items]
+    if (done > 0) items.splice(index, 1, { ...old, sets: done }, item)
+    else items.splice(index, 1, item)
+    await db.sessions.update(session.id, { items, current: item.id })
+  })
+}
+
+export async function openItem(sessionId: string, itemId: string) {
+  await db.sessions.update(sessionId, { current: itemId })
+  await refresh()
+}
+
+export async function doItLater() {
+  await write(async () => {
+    const data = await readAll()
+    const session = openSession(data)
+    const moved = session && moveLater(data, session)
+    if (moved) await db.sessions.update(session.id, moved)
+  })
+}
+
+export async function changeItem(sessionId: string, itemId: string, change: Partial<Item>) {
+  await db.transaction('rw', db.sessions, async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) return
+    const items = session.items.map((item) => (item.id === itemId ? { ...item, ...change } : item))
+    await db.sessions.update(sessionId, { items })
+  })
+}
+
+export async function setRest(sessionId: string, rest: Rest | null) {
+  await db.sessions.update(sessionId, { rest })
+}
+
+/** What is needed to take back the last tap. */
+export interface Undo {
+  set: SetRow
+  old: SetRow | undefined
+  item: Item
+  rest: Rest | null
+}
+
+/** Saves one set at once. Saving the same set twice only replaces it. */
+export async function saveSet(
+  session: Session,
+  item: Item,
+  values: { index: number; weight: number; unit: Unit; reps: number },
+  restSeconds: number,
+): Promise<Undo | null> {
+  return db.transaction('rw', db.sessions, db.sets, async () => {
+    const id = `${item.id}:${values.index}`
+    const [now, old] = await Promise.all([db.sessions.get(session.id), db.sets.get(id)])
+    const savedItem = now?.items.find((one) => one.id === item.id)
+    if (!now || !savedItem || now.finishedAt !== null) return null
+    const at = Date.now()
+    const set: SetRow = {
+      id, sessionId: now.id, itemId: item.id, exerciseId: item.exerciseId, ...values, at: old?.at ?? at,
+    }
+    await db.sets.put(set)
+    if (!old) {
+      const done = await db.sets.where('sessionId').equals(now.id).filter((one) => one.itemId === item.id).count()
+      const items = now.items.map((one) =>
+        one.id === item.id ? { ...one, weight: values.weight, unit: values.unit } : one,
+      )
+      const rest = done < savedItem.sets ? { endsAt: at + restSeconds * 1000, seconds: restSeconds } : null
+      await db.sessions.update(now.id, { items, rest })
+    }
+    return { set, old, item: savedItem, rest: now.rest }
+  })
+}
+
+export async function undoSet({ set, old, item, rest }: Undo) {
+  await db.transaction('rw', db.sessions, db.sets, async () => {
+    if (old) await db.sets.put(old)
+    else await db.sets.delete(set.id)
+    const session = await db.sessions.get(set.sessionId)
+    if (!session || old) return
+    const items = session.items.map((one) =>
+      one.id === item.id ? { ...one, weight: item.weight, unit: item.unit } : one,
+    )
+    await db.sessions.update(session.id, { items, rest })
+  })
+}
+
+/** Returns false when nothing was logged. Then there is nothing to keep. */
+export async function finishWorkout(sessionId: string): Promise<boolean> {
+  const kept = await db.transaction('rw', db.sessions, db.sets, async () => {
+    const count = await db.sets.where('sessionId').equals(sessionId).count()
+    if (count > 0) await db.sessions.update(sessionId, { finishedAt: Date.now(), rest: null })
+    else await db.sessions.delete(sessionId)
+    return count > 0
+  })
+  await refresh()
+  return kept
+}
+
+// Exercises and workouts
+
+/** Exercises from the list are saved when they are first used. Deleted ones come back with their history. */
+export async function ensureExercises(ids: string[]) {
+  await db.transaction('rw', db.exercises, async () => {
+    for (const id of ids) {
+      const saved = await db.exercises.get(id)
+      const entry = LIBRARY.find((one) => one.exercise.id === id)
+      if (saved?.deleted) await db.exercises.update(id, { deleted: false })
+      else if (!saved && entry) await db.exercises.add(entry.exercise)
+    }
+  })
+}
+
+export async function saveExercise(exercise: Exercise) {
+  await db.exercises.put(exercise)
+}
+
+export async function saveNote(exerciseId: string, note: string) {
+  await db.exercises.update(exerciseId, { note })
+}
+
+/** It leaves the workouts. Old sessions keep it. */
+export async function deleteExercise(id: string) {
+  await db.transaction('rw', db.exercises, db.workoutExercises, async () => {
+    await db.workoutExercises.where('exerciseId').equals(id).delete()
+    await db.exercises.update(id, { deleted: true })
+  })
+}
+
+export async function saveWorkout(id: string, name: string, rows: WorkoutExercise[]) {
+  await db.transaction('rw', db.exercises, db.workouts, db.workoutExercises, async () => {
+    await ensureExercises(rows.map((row) => row.exerciseId))
+    await db.workouts.update(id, { name })
+    await db.workoutExercises.where('workoutId').equals(id).delete()
+    await db.workoutExercises.bulkAdd(rows.map((row, order) => ({ ...row, order })))
+  })
+}

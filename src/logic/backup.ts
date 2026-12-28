@@ -1,0 +1,166 @@
+import type { Data, Exercise, Item, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
+
+export const BACKUP_APP = 'up-the-bar'
+export const BACKUP_VERSION = 1
+
+export interface Backup extends Data {
+  app: typeof BACKUP_APP
+  version: number
+  exportedAt: string
+}
+
+export type BackupProblem = 'not-a-backup' | 'too-new' | 'damaged'
+
+export const makeBackup = (data: Data, now: Date): Backup => ({
+  app: BACKUP_APP,
+  version: BACKUP_VERSION,
+  exportedAt: now.toISOString(),
+  settings: data.settings,
+  exercises: data.exercises,
+  workouts: data.workouts,
+  workoutExercises: data.workoutExercises,
+  sessions: data.sessions,
+  sets: data.sets,
+})
+
+type Check = (value: unknown) => boolean
+type Shape<T> = { [K in keyof T]-?: Check }
+
+const text: Check = (v) => typeof v === 'string'
+const id: Check = (v) => typeof v === 'string' && v !== ''
+const flag: Check = (v) => typeof v === 'boolean'
+const number: Check = (v) => typeof v === 'number' && Number.isFinite(v)
+const amount: Check = (v) => number(v) && (v as number) >= 0
+const above: Check = (v) => number(v) && (v as number) > 0
+const whole: Check = (v) => Number.isInteger(v) && (v as number) >= 0
+const wholeAbove: Check = (v) => whole(v) && v !== 0
+const day: Check = (v) => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)
+const oneOf = (...values: string[]): Check => (v) => values.includes(v as string)
+const orNull = (check: Check): Check => (v) => v === null || check(v)
+const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check)
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const shaped =
+  <T>(shape: Shape<T>): Check =>
+  (v) =>
+    isObject(v) && Object.entries<Check>(shape).every(([key, check]) => check(v[key]))
+
+const unit = oneOf('kg', 'lb')
+const perUnit = (check: Check) => shaped<{ kg: unknown; lb: unknown }>({ kg: check, lb: check })
+const plates = listOf(oneOfNumbers(25, 20, 15, 10, 5, 2.5, 1.25, 45, 35))
+
+function oneOfNumbers(...values: number[]): Check {
+  return (v) => values.includes(v as number)
+}
+
+const settings = shaped<Settings>({
+  unit,
+  rest: wholeAbove,
+  alert: oneOf('sound', 'vibrate', 'off'),
+  plates: perUnit(plates),
+  lastExport: orNull(day),
+  todayChoice: orNull(shaped({ date: day, workoutId: id, at: number })),
+})
+
+const exercise = shaped<Exercise>({
+  id,
+  name: text,
+  equipment: oneOf('barbell', 'dumbbell', 'machine', 'bodyweight'),
+  bar: perUnit(above),
+  step: perUnit(above),
+  low: wholeAbove,
+  high: wholeAbove,
+  rest: orNull(wholeAbove),
+  note: text,
+  deleted: flag,
+})
+
+const workout = shaped<Workout>({ id, name: text, order: number })
+
+const workoutExercise = shaped<WorkoutExercise>({
+  id,
+  workoutId: id,
+  exerciseId: id,
+  order: number,
+  sets: wholeAbove,
+  low: orNull(wholeAbove),
+  high: orNull(wholeAbove),
+})
+
+const item = shaped<Item>({
+  id,
+  exerciseId: id,
+  low: wholeAbove,
+  high: wholeAbove,
+  base: wholeAbove,
+  sets: wholeAbove,
+  weight: orNull(amount),
+  unit,
+  stayed: flag,
+  warm: listOf(whole),
+})
+
+const session = shaped<Session>({
+  id,
+  workoutId: orNull(id),
+  name: text,
+  date: day,
+  startedAt: number,
+  finishedAt: orNull(number),
+  easy: flag,
+  items: listOf(item),
+  current: text,
+  rest: orNull(shaped({ endsAt: number, seconds: wholeAbove })),
+})
+
+const setRow = shaped<SetRow>({
+  id,
+  sessionId: id,
+  itemId: id,
+  exerciseId: id,
+  index: whole,
+  weight: amount,
+  unit,
+  reps: wholeAbove,
+  at: number,
+})
+
+/** Checks the whole file before anything is touched. */
+export function readBackup(file: string): Backup | BackupProblem {
+  let value: unknown
+  try {
+    value = JSON.parse(file)
+  } catch {
+    return 'not-a-backup'
+  }
+  if (!isObject(value) || value.app !== BACKUP_APP || !Number.isInteger(value.version)) return 'not-a-backup'
+  if ((value.version as number) > BACKUP_VERSION) return 'too-new'
+  const complete =
+    settings(value.settings) &&
+    listOf(exercise)(value.exercises) &&
+    listOf(workout)(value.workouts) &&
+    listOf(workoutExercise)(value.workoutExercises) &&
+    listOf(session)(value.sessions) &&
+    listOf(setRow)(value.sets)
+  if (!complete) return 'damaged'
+  const backup = value as unknown as Backup
+  return fitsTogether(backup) ? backup : 'damaged'
+}
+
+/** Every row must have its own id, and must point to rows that are in the file. */
+function fitsTogether(backup: Backup): boolean {
+  const tables = [backup.exercises, backup.workouts, backup.workoutExercises, backup.sessions, backup.sets]
+  if (tables.some((rows) => new Set(rows.map((row) => row.id)).size !== rows.length)) return false
+  const exercises = new Set(backup.exercises.map((row) => row.id))
+  const workouts = new Set(backup.workouts.map((row) => row.id))
+  const items = new Map(
+    backup.sessions.flatMap((one) => one.items.map((i) => [i.id, `${one.id} ${i.exerciseId}`] as const)),
+  )
+  return (
+    backup.workoutExercises.every((row) => workouts.has(row.workoutId) && exercises.has(row.exerciseId)) &&
+    backup.sessions.every((one) => one.items.every((i) => exercises.has(i.exerciseId) && i.low <= i.high)) &&
+    backup.sessions.filter((one) => one.finishedAt === null).length <= 1 &&
+    backup.sessions.every((one) => one.finishedAt !== null || one.items.some((i) => i.id === one.current)) &&
+    backup.sets.every((set) => items.get(set.itemId) === `${set.sessionId} ${set.exerciseId}`)
+  )
+}

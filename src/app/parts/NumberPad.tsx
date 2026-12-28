@@ -31,7 +31,7 @@ export function NumberPad({ title, unit, doneText, rules, start, onDone, onClose
       <p className="pad-title">{title}</p>
       <p className="pad-value" role="status">
         {text || '0'}
-        <span>{unit}</span>
+        {unit && <span>{unit}</span>}
       </p>
       <div className="pad-keys">
         {KEYS.map((key) => (

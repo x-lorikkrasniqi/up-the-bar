@@ -1,0 +1,55 @@
+export const TABS = ['today', 'plan', 'progress', 'settings'] as const
+export type Tab = (typeof TABS)[number]
+
+/** Where the exercises picked in the list go. */
+export type Target =
+  | { to: 'exercises' }
+  | { to: 'workout'; id: string }
+  /** Replace the open exercise, only today. */
+  | { to: 'swap' }
+  /** Add to the empty workout that is open. */
+  | { to: 'session' }
+  /** Start an empty workout. */
+  | { to: 'start' }
+
+export type Route =
+  | { page: Tab }
+  | { page: 'log' | 'plates' | 'exercises' }
+  | { page: 'up' | 'summary' | 'workout' | 'exercise'; id: string }
+  | { page: 'library' | 'new-exercise'; target: Target }
+
+function readTarget(name = '', id = ''): Target | null {
+  if (name === 'workout') return id ? { to: name, id } : null
+  if (name === 'exercises' || name === 'swap' || name === 'session' || name === 'start') return { to: name }
+  return null
+}
+
+/** Reads an address like `#/workout/full-body-a`. Anything unknown opens Today. */
+export function readRoute(hash: string): Route {
+  const [page = '', ...rest] = hash.replace(/^#\/?/, '').split('/').map(decode)
+  const tab = TABS.find((name) => name === page)
+  if (tab) return { page: tab }
+  if (page === 'log' || page === 'plates' || page === 'exercises') return { page }
+  const id = rest[0]
+  if (id && (page === 'up' || page === 'summary' || page === 'workout' || page === 'exercise')) return { page, id }
+  if (page === 'library' || page === 'new-exercise') {
+    const target = readTarget(rest[0], rest[1])
+    if (target) return { page, target }
+  }
+  return { page: 'today' }
+}
+
+function decode(part: string): string {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return ''
+  }
+}
+
+export function link(route: Route): string {
+  const parts: string[] = [route.page]
+  if ('id' in route) parts.push(route.id)
+  if ('target' in route) parts.push(route.target.to, ...('id' in route.target ? [route.target.id] : []))
+  return '#/' + parts.map(encodeURIComponent).join('/')
+}

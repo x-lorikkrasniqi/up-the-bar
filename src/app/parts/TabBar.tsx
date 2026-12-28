@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { TABS, type Tab } from '../../logic/tabs'
+import { TABS, type Tab } from '../../logic/routes'
 import './TabBar.css'
 
 const LOOK: Record<Tab, { name: string; icon: ReactNode }> = {
