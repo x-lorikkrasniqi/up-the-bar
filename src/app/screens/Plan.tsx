@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { newId, saveSchedule } from '../../db/actions'
 import { WEEK } from '../../logic/dates'
 import { link } from '../../logic/routes'
-import { changeCycle, changeKind, inTurn, shortNames, trainable, turnsThisWeek } from '../../logic/schedule'
+import { changeCycle, changeKind, cycleDay, inTurn, shortNames, trainable, turnsThisWeek } from '../../logic/schedule'
 import { inOrder, workoutRows } from '../../logic/session'
 import { inSentence } from '../../logic/text'
 import type { Data, Schedule, ScheduleKind } from '../../logic/types'
@@ -15,6 +15,7 @@ import { Option } from '../parts/Option'
 import { Sheet } from '../parts/Sheet'
 import { Stepper } from '../parts/Stepper'
 import { keepDraft } from '../workoutDraft'
+import { Calendar } from './Calendar'
 import './Lists.css'
 
 const KINDS: { kind: ScheduleKind; name: string; text: string }[] = [
@@ -26,7 +27,7 @@ const KINDS: { kind: ScheduleKind; name: string; text: string }[] = [
 
 const MOST_CYCLE_DAYS = 14
 
-/** The calendar comes in part B, the easy week in part C. */
+/** The easy week comes in part C. */
 export function Plan({ data, schedule, update }: { data: Data; schedule: Schedule; update: ReactNode }) {
   useEffect(() => keepDraft(null), [])
   const today = useToday()
@@ -47,7 +48,7 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
   const pickDay = (index: number, workoutId: string | null) =>
     save(
       schedule.kind === 'cycle'
-        ? changeCycle(schedule, index, { workoutId }, today)
+        ? changeCycle(schedule, index, { workoutId }, today, cycleDay(data, schedule, today))
         : { ...schedule, week: schedule.week.map((id, i) => (i === index ? workoutId : id)), since: today },
     )
 
@@ -84,6 +85,7 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
           <a className="button button-quiet button-small" href={link({ page: 'exercises' })}>All exercises</a>
         </div>
       </section>
+      <Calendar data={data} today={today} names={names} />
 
       {open === 'schedule' && (
         <Sheet label="When do you train?" onClose={close}>
@@ -106,7 +108,7 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
             ))}
             <Option name="Rest" on={!inPlan[open]} onPick={() => pickDay(open, null)} />
             {schedule.kind === 'cycle' && schedule.cycle.length > 1 && (
-              <Option name="Remove this day" on={false} onPick={() => save(changeCycle(schedule, open, 'remove', today))} />
+              <Option name="Remove this day" on={false} onPick={() => save(changeCycle(schedule, open, 'remove', today, cycleDay(data, schedule, today)))} />
             )}
           </div>
         </Sheet>
@@ -178,7 +180,7 @@ function PlanDays({ data, schedule, today, onOpen, onSave }: {
       days.push({
         key: 'add', day: 'Add', mark: '+', on: false, add: true, label: 'Add a day',
         onTap: () => {
-          onSave(changeCycle(schedule, index, { workoutId: null }, today))
+          onSave(changeCycle(schedule, index, { workoutId: null }, today, cycleDay(data, schedule, today)))
           onOpen(index)
         },
       })

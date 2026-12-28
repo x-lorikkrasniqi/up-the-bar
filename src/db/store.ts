@@ -27,7 +27,8 @@ export async function readAll(): Promise<Data> {
     return {
       settings: { ...DEFAULTS, ...saved },
       exercises, workouts, workoutExercises, sessions, sets,
-      schedule: schedule ?? null,
+      // The first test version of step 2 had no missed or moved days yet.
+      schedule: schedule ? { ...schedule, missed: schedule.missed ?? [], moved: schedule.moved ?? [] } : null,
     }
   })
 }

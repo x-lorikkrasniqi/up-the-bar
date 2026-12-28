@@ -14,6 +14,7 @@ import { LevelUp } from './screens/LevelUp'
 import { Install } from './screens/Install'
 import { Library } from './screens/Library'
 import { Log } from './screens/Log'
+import { AddPast, PastWorkout } from './screens/PastWorkout'
 import { Plan } from './screens/Plan'
 import { Plates } from './screens/Plates'
 import { Setup } from './screens/Setup'
@@ -86,6 +87,10 @@ function Pages({ data }: { data: Data }) {
         return <EditWorkout key={route.id} data={data} id={route.id} />
       case 'new-workout':
         return <EditWorkout key={route.id} data={data} id={route.id} isNew />
+      case 'past':
+        return <PastWorkout key={route.id} data={data} id={route.id} />
+      case 'add-past':
+        return <AddPast key={route.id + route.day} data={data} workoutId={route.id} day={route.day} />
       case 'exercise':
         return <EditExercise key={route.id} data={data} id={route.id} />
       case 'new-exercise':

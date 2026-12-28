@@ -75,6 +75,11 @@
   background: var(--panel);
 }
 
+.week .week-missed {
+  border: 2px solid var(--danger);
+  background: none;
+}
+
 .week span .week-done.week-done {
   border: 0;
   background: var(--mint);
@@ -304,4 +309,95 @@
 
 .today-soon span {
   color: var(--muted);
+}
+
+/* Missed days and coming back */
+
+.today-card.today-missed h2,
+.today-card.today-back h2 {
+  font-size: min(26px, 6.6vw);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.today-missed p {
+  margin: 8px 0 16px;
+  font-size: 16px;
+}
+
+.today-missed .today-pair {
+  grid-template-columns: 1.5fr 1fr;
+}
+
+.today-missed .button {
+  font-size: 18px;
+}
+
+.today-busy {
+  margin-bottom: 10px;
+}
+
+.today-card.today-busy h2 {
+  font-size: min(24px, 6.2vw);
+}
+
+.today-busy > .button + div {
+  margin-top: 8px;
+}
+
+.today-busy .today-pair {
+  grid-template-columns: 1.7fr 1fr;
+}
+
+.today-busy div .button {
+  height: 50px;
+  font-size: 16px;
+}
+
+.today-back p {
+  margin: 6px 0 12px;
+  font-size: 16px;
+}
+
+.today-back table {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+}
+
+.today-back th,
+.today-back td {
+  height: 35px;
+  padding: 0;
+  text-align: right;
+  font-weight: 400;
+  color: var(--muted-on-panel);
+}
+
+.today-back thead th {
+  height: 24px;
+  font-size: 14px;
+}
+
+.today-back tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.today-back tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.today-back td {
+  width: 90px;
+}
+
+.today-back td:last-child {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.today-back .button + .button {
+  margin-top: 8px;
 }

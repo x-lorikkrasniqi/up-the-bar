@@ -305,3 +305,97 @@
 .sheet .plan-sheet-title {
   margin-bottom: 14px;
 }
+
+/* Plan: calendar */
+
+.calendar {
+  padding: 8px 20px 0;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+}
+
+.calendar-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.calendar-head button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-head button:first-child {
+  margin-left: -14px;
+}
+
+.calendar-head button:disabled {
+  opacity: 0.3;
+}
+
+.calendar-head > span {
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 44 px to tap, with a smaller box inside. The space between the boxes belongs to the buttons. */
+.calendar-days {
+  margin: 0 -2.5px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-days > button,
+.calendar-days > div {
+  height: 44px;
+  padding: 0 2.5px;
+  display: flex;
+  align-items: center;
+}
+
+.calendar-days > * > span {
+  width: 100%;
+  height: 34px;
+  border-radius: 7px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.calendar-days .calendar-trained {
+  background: var(--mint);
+  color: var(--on-light);
+  font-weight: 700;
+}
+
+.calendar-days .calendar-missed,
+.calendar-days .calendar-planned {
+  border: 2px solid var(--danger);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.calendar-days .calendar-planned {
+  border: 2px dashed var(--mint);
+}
+
+.calendar > p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.calendar-no {
+  height: 54px;
+  font-weight: 700;
+}

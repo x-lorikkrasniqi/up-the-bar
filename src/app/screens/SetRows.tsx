@@ -24,12 +24,12 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
             <span key={reps}>{(reps - low) % every === 0 ? reps : ''}</span>
           ))}
         </div>
-        <div className="sets-numbers"><span>Last</span><span>Today</span></div>
+        <div className="sets-numbers"><span>{view.back ? '' : 'Last'}</span><span>Today</span></div>
       </div>
       {rows.map((row) => {
         const on = row.index === active
         const reps = row.done?.reps
-        const label = `Set ${row.index + 1}, last time ${row.last ?? 'none'}, ` +
+        const label = `Set ${row.index + 1}, ` + (view.back ? '' : `last time ${row.last ?? 'none'}, `) +
           (reps !== undefined ? `today ${reps}, tap to change` : last ? `goal ${row.goal}` : 'not done yet')
         return (
           <button key={row.index} type="button" className="set" aria-label={label} aria-current={on || undefined}
@@ -53,7 +53,7 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
               ))}
             </span>
             <span className="sets-numbers">
-              <span className="set-before">{row.last ?? '–'}</span>
+              <span className="set-before">{view.back ? '' : (row.last ?? '–')}</span>
               <span className={reps !== undefined ? 'set-today set-today-done' : 'set-today'}>
                 {reps ?? (last ? row.goal : '–')}
               </span>

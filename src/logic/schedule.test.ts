@@ -82,10 +82,10 @@ describe('repeating cycle', () => {
 
   it('keeps today on the same day when the cycle changes', () => {
     const today = '2026-12-29' // Day 2, workout b.
-    const longer = changeCycle(data.schedule!, 3, { workoutId: null }, today)
+    const longer = changeCycle(data.schedule!, 3, { workoutId: null }, today, 1)
     expect(longer.cycle).toEqual(['a', 'b', null, null])
     expect(plannedOn({ ...data, schedule: longer }, today, today)?.id).toBe('b')
-    const shorter = changeCycle(data.schedule!, 0, 'remove', today)
+    const shorter = changeCycle(data.schedule!, 0, 'remove', today, 1)
     expect(shorter.cycle).toEqual(['b', null])
     expect(plannedOn({ ...data, schedule: shorter }, today, today)?.id).toBe('b')
   })

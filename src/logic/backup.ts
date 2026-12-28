@@ -1,7 +1,7 @@
 import { dayOf } from './dates'
 import { keepTakingTurns } from './schedule'
 import { inOrder } from './session'
-import type { Data, Exercise, Item, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
+import type { Data, Exercise, Item, Missed, Moved, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
 
 export const BACKUP_APP = 'up-the-bar'
 /** 2 has the schedule. Files with version 1 are still fine. */
@@ -42,6 +42,7 @@ const wholeAbove: Check = (v) => whole(v) && v !== 0
 const day: Check = (v) => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)
 const oneOf = (...values: string[]): Check => (v) => values.includes(v as string)
 const orNull = (check: Check): Check => (v) => v === null || check(v)
+const orMissing = (check: Check): Check => (v) => v === undefined || check(v)
 const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check)
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -104,6 +105,8 @@ const schedule = shaped<Schedule>({
   cycleStart: day,
   goal: wholeAbove,
   since: day,
+  missed: listOf(shaped<Missed>({ day, workoutId: id, answer: orNull(oneOf('skip', 'later', 'moved')) })),
+  moved: listOf(shaped<Moved>({ day, workoutId: id, made: day })),
 })
 
 const item = shaped<Item>({
@@ -127,6 +130,8 @@ const session = shaped<Session>({
   startedAt: number,
   finishedAt: orNull(number),
   easy: flag,
+  covers: orMissing(day),
+  back: orMissing(flag),
   items: listOf(item),
   current: text,
   rest: orNull(shaped({ endsAt: number, seconds: wholeAbove })),
@@ -155,6 +160,8 @@ export function readBackup(file: string): Backup | BackupProblem {
   if (!isObject(value) || value.app !== BACKUP_APP || !Number.isInteger(value.version)) return 'not-a-backup'
   if ((value.version as number) > BACKUP_VERSION) return 'too-new'
   const isFirstVersion = value.version === 1
+  // The first test version of step 2 had no missed or moved days yet.
+  if (isObject(value.schedule)) value.schedule = { missed: [], moved: [], ...value.schedule }
   const complete =
     settings(value.settings) &&
     listOf(exercise)(value.exercises) &&

@@ -44,9 +44,13 @@ export function coach(view: View, session: Session, index: number, next: Next | 
     const before = last.sets.map((set) => set.reps)
     const working = workingSet(last.sets)
     const lastWeight = weightText(show(working.weight, working.unit, unit), unit, equipment)
+    const lifted = `${equipment === 'bodyweight' ? lastWeight.replace('B', 'b') : lastWeight} for ${repsText(before)}`
+    if (view.back) {
+      const headline = `${goal}\nThen build back up.`
+      return { headline, rule: whenUp(view, index), subline: `Before your break: ${lifted}` }
+    }
     const subline =
-      `${session.workoutId ? `Last ${last.session.name}` : 'Last time'}, ${shortDate(last.session.date)}: ` +
-      `${equipment === 'bodyweight' ? lastWeight.replace('B', 'b') : lastWeight} for ${repsText(before)}`
+      `${session.workoutId ? `Last ${last.session.name}` : 'Last time'}, ${shortDate(last.session.date)}: ` + lifted
     return { headline: `${goal}\n${soFar(view, view.next)}`, rule: whenUp(view, index), subline }
   }
 
@@ -57,6 +61,7 @@ export function coach(view: View, session: Session, index: number, next: Next | 
     equipment === 'bodyweight' && today === 0
       ? 'Next time: bodyweight again and add a rep.'
       : `Next time: stay at ${weightText(today, unit, equipment)} and add a rep.`
+  if (view.back) return { headline: 'Good restart.', subline }
   return { headline: `${compare(view, today).long} last time.`, subline }
 }
 

@@ -53,6 +53,22 @@ export interface WorkoutExercise {
 /** Fixed days, fixed days taking turns, a repeating cycle, or any day. */
 export type ScheduleKind = 'fixed' | 'turns' | 'cycle' | 'any'
 
+/** A planned day without a workout. */
+export interface Missed {
+  day: string
+  workoutId: string
+  /** Null means there was no answer. "later" and "moved" gave the workout another day, so it is not missed any more. */
+  answer: 'skip' | 'later' | 'moved' | null
+}
+
+/** A workout on one date that is different from the normal plan. */
+export interface Moved {
+  day: string
+  workoutId: string
+  /** The day this was decided. */
+  made: string
+}
+
 /** There is one. It remembers all four kinds, so trying another one loses nothing. */
 export interface Schedule {
   id: 'plan'
@@ -69,6 +85,9 @@ export interface Schedule {
   goal: number
   /** The plan is like this since this day. Days before it are never missed. */
   since: string
+  /** Missed days with an answer, and the ones from before the last change of the plan. */
+  missed: Missed[]
+  moved: Moved[]
 }
 
 /** One exercise inside a session. */
@@ -106,6 +125,10 @@ export interface Session {
   /** Null while the workout is still open. */
   finishedAt: number | null
   easy: boolean
+  /** The planned day this workout stands for, when that is not its own day: done early, or made up later. */
+  covers?: string
+  /** Started 10% lighter after a long break. */
+  back?: boolean
   items: Item[]
   current: string
   rest: Rest | null

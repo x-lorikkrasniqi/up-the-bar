@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { chooseToday, finishWorkout, newId, startWorkout } from '../../db/actions'
-import { addDays, onDay, shortDate, weekday } from '../../logic/dates'
+import { chooseToday, finishWorkout, newId, saveMissedAnswer, startWorkout } from '../../db/actions'
+import { addDays, fullWeekday, onDay, pastDay, shortDate, weekday } from '../../logic/dates'
 import { link } from '../../logic/routes'
-import { homeToday, trainable, upcoming, type Upcoming } from '../../logic/schedule'
+import { homeToday, missedDays, trainable, upcoming, type MissedQuestion, type Upcoming } from '../../logic/schedule'
 import {
-  lastSessionOf, nextItem, planItems, summaryOf, trainedDays, viewItem, viewOf, type View,
+  lastSessionOf, lighterStart, nextItem, planItems, summaryOf, trainedDays, viewItem, viewOf, type View,
 } from '../../logic/session'
 import { count, inSentence, repsText, weightText } from '../../logic/text'
 import type { Data, Session, Workout } from '../../logic/types'
@@ -21,8 +21,14 @@ export function Today({ data, update }: { data: Data; update: ReactNode }) {
     <main className="screen today">
       {home.kind === 'open' && <InProgress data={data} session={home.session} today={today} />}
       {home.kind === 'done' && <DoneToday data={data} session={home.session} today={today} />}
-      {home.kind === 'start' && <Start data={data} workout={home.workout} planned={home.planned} today={today} />}
-      {home.kind === 'rest' && <RestDay data={data} next={home.next} today={today} />}
+      {home.kind === 'start' && home.daysOff !== undefined && (
+        <WelcomeBack data={data} workout={home.workout} daysOff={home.daysOff} today={today} />
+      )}
+      {home.kind === 'start' && home.daysOff === undefined && (
+        <Start data={data} workout={home.workout} planned={home.planned} missed={home.missed} today={today} />
+      )}
+      {home.kind === 'rest' && home.missed && <MissedRest data={data} question={home.missed} today={today} />}
+      {home.kind === 'rest' && !home.missed && <RestDay data={data} next={home.next} early={home.early} today={today} />}
       {home.kind === 'empty' && (
         <>
           <Head data={data} today={today} title="Today" rest />
@@ -51,9 +57,11 @@ function Head({ data, today, title, note = '', trainedToday = false, rest = fals
 }) {
   const days = [6, 5, 4, 3, 2, 1, 0].map((ago) => addDays(today, -ago))
   const trained = trainedDays(data, days)
+  const missed = new Set(missedDays(data, today).map((one) => one.day))
   const names = days.slice(0, 6).filter((_, i) => trained[i]).map(weekday)
   const done = trainedToday || trained[6]
-  const label = `Last 7 days: trained on ${[...names, ...(done ? ['today'] : [])].join(', ') || 'no day'}${done || rest ? '' : ', today still to do'}`
+  const lost = days.filter((day) => missed.has(day)).map(weekday)
+  const label = `Last 7 days: trained on ${[...names, ...(done ? ['today'] : [])].join(', ') || 'no day'}${lost.length > 0 ? `, missed ${lost.join(', ')}` : ''}${done || rest ? '' : ', today still to do'}`
   return (
     <header className="today-head">
       <div className={onChange ? 'today-title today-title-tall' : 'today-title'}>
@@ -70,7 +78,7 @@ function Head({ data, today, title, note = '', trainedToday = false, rest = fals
       <div className="week" role="img" aria-label={label}>
         {days.map((day, i) => (
           <span key={day} className={i < 6 ? '' : rest ? 'week-today week-rest' : 'week-today'}>
-            <i className={trained[i] ? 'week-done' : ''} />
+            <i className={trained[i] ? 'week-done' : missed.has(day) ? 'week-missed' : ''} />
             {i === 6 ? 'Today' : weekday(day)}
           </span>
         ))}
@@ -79,7 +87,13 @@ function Head({ data, today, title, note = '', trainedToday = false, rest = fals
   )
 }
 
-function Start({ data, workout, planned, today }: { data: Data; workout: Workout; planned?: Workout; today: string }) {
+function Start({ data, workout, planned, missed, today }: {
+  data: Data
+  workout: Workout
+  planned?: Workout
+  missed?: MissedQuestion
+  today: string
+}) {
   const [changing, setChanging] = useState(false)
   const views = planItems(data, workout.id).map((item) => ({ item, view: viewItem(data, item, workout.id) }))
   const first = views[0]!
@@ -96,8 +110,9 @@ function Start({ data, workout, planned, today }: { data: Data; workout: Workout
         today={today}
         title={workout.name}
         note={!planned || workout.id === planned.id ? '' : `, instead of ${planned.name}`}
-        onChange={isNew ? undefined : () => setChanging(true)}
+        onChange={isNew || missed ? undefined : () => setChanging(true)}
       />
+      {missed && <MissedBusy question={missed} workout={workout} today={today} />}
       {isNew ? (
         <section className="today-card today-card-big">
           <h2 className="today-first">Your first workout</h2>
@@ -106,9 +121,11 @@ function Start({ data, workout, planned, today }: { data: Data; workout: Workout
         </section>
       ) : (
         <section className="today-card">
-          <h2>Next: {first.view.exercise.name}</h2>
+          <h2>{missed ? 'Today' : 'Next'}: {first.view.exercise.name}</h2>
           <NextUp view={first.view} />
-          <Button size="medium" onClick={() => void start(first.item.exerciseId)}>Start {name}</Button>
+          <Button size="medium" kind={missed ? 'light' : 'main'} onClick={() => void start(first.item.exerciseId)}>
+            Start {missed ? inSentence(workout.name) : name}
+          </Button>
         </section>
       )}
       {views.length > 1 && (
@@ -264,17 +281,7 @@ function DoneToday({ data, session, today }: { data: Data; session: Session; tod
           See the summary
         </Button>
       </section>
-      {next.length > 0 && (
-        <section className="today-list">
-          <h2>Coming up</h2>
-          {next.map(({ day, workout }) => (
-            <button key={day ?? 'any'} type="button" onClick={() => void chooseToday(workout.id)}>
-              <b>{workout.name}</b>
-              <span>{day ? shortDate(day) : 'Next workout'}</span>
-            </button>
-          ))}
-        </section>
-      )}
+      <ComingUp next={next} />
     </>
   )
 }
@@ -284,7 +291,105 @@ function comeBack(today: string, next: Upcoming | undefined): string {
   return next.day ? ` ${onDay(today, next.day)}` : ` for ${next.workout.name}`
 }
 
-function RestDay({ data, next, today }: { data: Data; next?: Upcoming; today: string }) {
+/** "Thursday and Saturday don't move." */
+function stay(today: string, next: Upcoming[]): string {
+  const days = next.flatMap(({ day }) => (day ? [onDay(today, day).replace(/^on /, '')] : []))
+  if (days.length === 0) return ''
+  return ` If you do it today, ${days.join(' and ')} ${days.length === 1 ? 'doesn’t' : 'don’t'} move.`
+}
+
+function MissedRest({ data, question, today }: { data: Data; question: MissedQuestion; today: string }) {
+  const { missed, workout } = question
+  const next = upcoming(data, today, 2)
+  return (
+    <>
+      <Head data={data} today={today} title="Rest day" rest />
+      <section className="today-card today-card-big today-missed">
+        <h2>You missed {workout.name} {pastDay(today, missed.day)}</h2>
+        <p>Your goals stay the same.{stay(today, next)}</p>
+        <div className="today-pair">
+          <Button size="medium" onClick={() => void chooseToday(workout.id)}>Do it today</Button>
+          <Button size="medium" kind="dark" onClick={() => void saveMissedAnswer(question, 'skip')}>Skip it</Button>
+        </div>
+      </section>
+      <ComingUp next={next} />
+    </>
+  )
+}
+
+function MissedBusy({ question, workout: planned, today }: { question: MissedQuestion; workout: Workout; today: string }) {
+  const { missed, workout, freeDay, canMove } = question
+  const free = freeDay && onDay(today, freeDay)
+  return (
+    <section className="today-card today-card-big today-missed today-busy">
+      <h2>You missed {workout.name} {pastDay(today, missed.day)}</h2>
+      <p>Today is {planned.name}.{free && ` Your next free day is ${free.replace(/^on /, '')}.`}</p>
+      {free && (
+        <Button size="medium" onClick={() => void saveMissedAnswer(question, 'later')}>Do {workout.name} {free}</Button>
+      )}
+      <div className={canMove ? 'today-pair' : ''}>
+        {canMove && (
+          <Button size="medium" kind="dark" onClick={() => void saveMissedAnswer(question, 'moved')}>Move all back a day</Button>
+        )}
+        <Button size="medium" kind="dark" onClick={() => void saveMissedAnswer(question, 'skip')}>Skip it</Button>
+      </div>
+    </section>
+  )
+}
+
+function WelcomeBack({ data, workout, daysOff, today }: { data: Data; workout: Workout; daysOff: number; today: string }) {
+  const views = planItems(data, workout.id).map((item) => viewItem(data, item, workout.id))
+  const lighter = views.flatMap((view) => {
+    const now = view.next && lighterStart(view.next, view.gear)
+    return view.next && now !== undefined && now < view.next.lastWeight ? [{ view, before: view.next.lastWeight, now }] : []
+  })
+  const start = async (back: boolean) => {
+    await startWorkout(workout.id, undefined, back)
+    go({ page: 'log' })
+  }
+  return (
+    <>
+      <Head data={data} today={today} title={workout.name} />
+      <section className="today-card today-card-big today-back">
+        <h2>Welcome back</h2>
+        <p>It’s been {daysOff} days. Start about 10% lighter today, then build back up.</p>
+        {lighter.length > 0 && (
+          <table>
+            <thead><tr><th aria-label="Exercise" /><th>Before</th><th>Today</th></tr></thead>
+            <tbody>
+              {lighter.map(({ view, before, now }) => (
+                <tr key={view.exercise.id}>
+                  <th scope="row">{view.exercise.name}</th>
+                  <td>{weightText(before, view.unit, view.gear.equipment)}</td>
+                  <td>{weightText(now, view.unit, view.gear.equipment)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <Button size="medium" onClick={() => void start(true)}>Start lighter</Button>
+        <Button size="medium" kind="dark" className="button-plain" onClick={() => void start(false)}>Use my old weights</Button>
+      </section>
+    </>
+  )
+}
+
+function ComingUp({ next }: { next: Upcoming[] }) {
+  if (next.length === 0) return null
+  return (
+    <section className="today-list">
+      <h2>Coming up</h2>
+      {next.map(({ day, workout }) => (
+        <button key={day ?? 'any'} type="button" onClick={() => void chooseToday(workout.id)}>
+          <b>{workout.name}</b>
+          <span>{day ? shortDate(day) : 'Next workout'}</span>
+        </button>
+      ))}
+    </section>
+  )
+}
+
+function RestDay({ data, next, early, today }: { data: Data; next?: Upcoming; early?: Session; today: string }) {
   const when = next?.day ? onDay(today, next.day) : ''
   const views = next ? planItems(data, next.workout.id).map((item) => viewItem(data, item, next.workout.id)) : []
   const known = views.some((view) => view.last)
@@ -293,7 +398,11 @@ function RestDay({ data, next, today }: { data: Data; next?: Upcoming; today: st
       <Head data={data} today={today} title="Rest day" rest />
       <section className="today-card today-card-big">
         <h2>{next ? `Next: ${next.workout.name} ${when}` : 'No training days yet'}</h2>
-        <p>{next ? 'Nothing to do today. Rest is part of the plan.' : 'Choose your training days in Plan.'}</p>
+        <p>
+          {early
+            ? `Done early on ${fullWeekday(early.date)}: ${early.name}.`
+            : next ? 'Nothing to do today. Rest is part of the plan.' : 'Choose your training days in Plan.'}
+        </p>
         <Button kind="dark" size="medium" className="button-plain"
           onClick={() => void chooseToday((next?.workout ?? trainable(data)[0]!).id)}>
           Train today instead

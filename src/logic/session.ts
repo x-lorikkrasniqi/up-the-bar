@@ -26,7 +26,12 @@ interface PastSession extends Past {
 }
 
 /** Normal sessions of this exercise in this workout, newest first. */
-export function pastOf(data: Data, exerciseId: string, workoutId: string | null, before?: Session): PastSession[] {
+export function pastOf(
+  data: Data,
+  exerciseId: string,
+  workoutId: string | null,
+  before?: Pick<Session, 'startedAt'> & { id?: string },
+): PastSession[] {
   return finishedNewestFirst(data)
     .filter((s) => s.workoutId === workoutId && !s.easy && s.id !== before?.id)
     .filter((s) => !before || s.startedAt < before.startedAt)
@@ -94,6 +99,8 @@ export interface View {
   done: boolean
   /** Every set reached the top of the range today. */
   top: boolean
+  /** The first workout after a long break: lighter, and nothing to beat. */
+  back: boolean
   /** The lighter weight to offer, when stuck. */
   lighter: number | null
 }
@@ -105,7 +112,7 @@ export const overLast = (next: Next, weight: number) => clean(weight - next.last
 export function openSet(view: View, index: number, weight: number): View {
   const { last, next } = view
   if (!last || !next) return { ...view, weight }
-  const goal = goalFor(last, view, index, overLast(next, weight) > 0)
+  const goal = goalFor(last, view, index, view.back || overLast(next, weight) > 0)
   return { ...view, weight, rows: view.rows.map((row) => (row.index === index ? { ...row, goal } : row)) }
 }
 
@@ -124,25 +131,29 @@ export function viewItem(
   const next = last && nextTime(last, item, unit, gear)
   const sets = data.sets.filter((set) => set.itemId === item.id).sort((a, b) => a.index - b.index)
   const size = Math.max(item.sets, ...sets.map((set) => set.index + 1))
-  let weight = next?.weight ?? firstWeight(data, exercise, gear, unit)
+  const back = session?.back === true && next !== undefined
+  let weight = back ? lighterStart(next, gear) : (next?.weight ?? firstWeight(data, exercise, gear, unit))
   if (item.weight !== null) {
     weight = item.unit === unit ? item.weight : roundWeight(convert(item.weight, item.unit, unit), gear)
   }
   const rows = Array.from({ length: size }, (_, index): Row => ({
     index,
     done: sets.find((set) => set.index === index),
-    last: last?.sets.find((set) => set.index === index)?.reps,
-    goal: last && next ? goalFor(last, item, index, overLast(next, weight) > 0) : low,
+    last: back ? undefined : last?.sets.find((set) => set.index === index)?.reps,
+    goal: last && next ? goalFor(last, item, index, back || overLast(next, weight) > 0) : low,
   }))
   const active = rows.findIndex((row) => !row.done)
   const untouched = sets.length === 0 && item.weight === null && !item.stayed
   return {
-    exercise, gear, unit, low, high, last, next, weight, rows, sets, active,
+    exercise, gear, unit, low, high, last, next, weight, rows, sets, active, back,
     done: active < 0,
     top: active < 0 && reachedTop({ sets, base: item.base, stayed: false }, high),
-    lighter: untouched && next && !next.up && isStuck(past) ? tenPercentLess(weight, gear) : null,
+    lighter: untouched && !back && next && !next.up && isStuck(past) ? tenPercentLess(weight, gear) : null,
   }
 }
+
+/** After a long break: 10% less than last time, or the same when nothing lighter is possible. */
+export const lighterStart = (next: Next, gear: Gear) => tenPercentLess(next.lastWeight, gear) ?? next.lastWeight
 
 /** New in this workout: the last weight used anywhere, or a simple starting weight. */
 function firstWeight(data: Data, exercise: Exercise, gear: Gear, unit: Unit): number {
@@ -230,4 +241,30 @@ export function summaryOf(data: Data, session: Session): Summary {
 export function trainedDays(data: Data, days: string[]): boolean[] {
   const trained = new Set(data.sessions.filter((s) => s.finishedAt !== null).map((s) => s.date))
   return days.map((day) => trained.has(day))
+}
+
+/** One set on the page of an old workout. A new one has no id yet. */
+export interface PastSet {
+  key: string
+  weight: number
+  unit: Unit
+  reps: number
+  at?: number
+}
+
+/** The exercises and sets for a forgotten workout, filled in from the last one before that day. */
+export function forgottenWorkout(data: Data, workoutId: string, startedAt: number) {
+  let known = false
+  const items = planItems(data, workoutId).map((item) => {
+    const exercise = data.exercises.find((one) => one.id === item.exerciseId)!
+    const gear = gearOf(exercise, data.settings)
+    const last = pastOf(data, exercise.id, workoutId, { startedAt })[0]
+    if (last) known = true
+    const { unit } = data.settings
+    const sets = last
+      ? last.sets.map(({ weight, unit: old, reps }) => ({ weight, unit: old, reps }))
+      : Array.from({ length: item.base }, () => ({ weight: firstWeight(data, exercise, gear, unit), unit, reps: item.low }))
+    return { item, sets }
+  })
+  return { items, known }
 }

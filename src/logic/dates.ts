@@ -44,6 +44,26 @@ export function onDay(today: string, day: string): string {
   return `on ${away < 7 ? fullWeekday(day) : shortDate(day)}`
 }
 
+/** "yesterday" or "on Monday", for a day in the last week. */
+export const pastDay = (today: string, day: string) =>
+  daysBetween(day, today) === 1 ? 'yesterday' : `on ${fullWeekday(day)}`
+
+/** Every day from the first to the last, both included. */
+export function daysFrom(first: string, last: string): string[] {
+  return Array.from({ length: Math.max(0, daysBetween(first, last) + 1) }, (_, i) => addDays(first, i))
+}
+
+/** The first day of the month, `months` later or earlier. */
+export function monthOf(day: string, months = 0): string {
+  const date = parse(day)
+  return dayOf(new Date(date.getFullYear(), date.getMonth() + months, 1))
+}
+
+export const monthName = (day: string) => MONTHS[parse(day).getMonth()]!
+
+/** Noon, for a workout that is added later. This time exists on every day, also when the clocks change. */
+export const noonOf = (day: string) => parse(day).setHours(12)
+
 export const weekday = (day: string) => DAYS[parse(day).getDay()]!
 export const fullWeekday = (day: string) => FULL_DAYS[parse(day).getDay()]!
 
@@ -57,6 +77,11 @@ export function shortDate(day: string): string {
 export function longDate(day: string): string {
   const date = parse(day)
   return `${weekday(day)} ${date.getDate()} ${MONTHS[date.getMonth()]!}`
+}
+
+/** Thursday 24 December */
+export function fullDate(day: string): string {
+  return `${fullWeekday(day)} ${parse(day).getDate()} ${monthName(day)}`
 }
 
 /** 1:05 */
