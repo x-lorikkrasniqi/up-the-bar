@@ -47,7 +47,7 @@ export function startTestDate() {
   globalThis.Date = dateOn(day, Date)
   const label = document.createElement('div')
   label.style.cssText =
-    'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9;padding:1px 8px;border-radius:0 0 6px 6px;' +
+    'position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:9;padding:1px 8px;border-radius:6px 6px 0 0;' +
     'background:var(--text);color:var(--on-light);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none'
   const show = () => {
     const today = dayOf(Date.now())

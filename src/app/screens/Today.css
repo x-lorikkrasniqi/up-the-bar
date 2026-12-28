@@ -163,6 +163,10 @@
   color: var(--muted-on-panel);
 }
 
+.next-weight-small:has(+ .next-easy) {
+  line-height: 1;
+}
+
 .next-easy {
   font-size: 26px;
   font-weight: 800;

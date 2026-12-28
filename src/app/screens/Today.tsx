@@ -140,7 +140,7 @@ function Start({ data, workout, planned, missed, today }: {
               <span>Normal: {weightText(first.view.normal.weight, first.view.unit, first.view.gear.equipment)}</span>
             )}
           </div>
-          <NextUp view={first.view} />
+          <NextUp view={first.view} small={question !== undefined} />
           <Button size="medium" kind={missed || question ? 'light' : 'main'} onClick={() => void start(first.item.exerciseId)}>
             Start {missed ? inSentence(workout.name) : name}
           </Button>
@@ -197,13 +197,13 @@ function EasyAsk({ question, onOpen }: { question: EasyQuestion; onOpen: () => v
 
 const upBy = (view: View) => `${Math.round((view.weight - view.next!.lastWeight) * 100) / 100} ${view.unit}`
 
-function NextUp({ view }: { view: View }) {
+function NextUp({ view, small: smaller }: { view: View; small: boolean }) {
   if (!view.last) {
     return <p className="next-new">Find your starting weight. Pick one you can lift {view.low} to {view.high} times.</p>
   }
   const text = weightText(view.weight, view.unit, view.gear.equipment)
   const isBody = view.gear.equipment === 'bodyweight'
-  const small = String(view.weight).length > 3 || view.rows.length > 3 || view.easy
+  const small = smaller || String(view.weight).length > 3 || view.rows.length > 3 || view.easy
   return (
     <div className="next">
       {isBody ? (
