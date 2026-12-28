@@ -16,6 +16,10 @@ export interface Settings {
   lastExport: string | null
   /** "Change" on Home. It counts only on its own day. */
   todayChoice: { date: string; workoutId: string; at: number } | null
+  /** Asks for an easy week every few weeks, counted from the day it was turned on or the last easy week. */
+  easyReminder: { weeks: number; since: string } | null
+  /** The day of "Not now" for an easy week. */
+  easyHidden: string | null
 }
 
 export interface Exercise {
@@ -90,6 +94,14 @@ export interface Schedule {
   moved: Moved[]
 }
 
+/** 7 days with less weight and fewer sets. Fewer days when it was ended early. */
+export interface EasyWeek {
+  id: string
+  /** The first and the last day. */
+  start: string
+  end: string
+}
+
 /** One exercise inside a session. */
 export interface Item {
   id: string
@@ -124,6 +136,7 @@ export interface Session {
   startedAt: number
   /** Null while the workout is still open. */
   finishedAt: number | null
+  /** Started in an easy week. It never counts as last time, for being stuck or for records. */
   easy: boolean
   /** The planned day this workout stands for, when that is not its own day: done early, or made up later. */
   covers?: string
@@ -156,4 +169,5 @@ export interface Data {
   schedule: Schedule | null
   sessions: Session[]
   sets: SetRow[]
+  easyWeeks: EasyWeek[]
 }

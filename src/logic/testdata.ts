@@ -11,6 +11,8 @@ export const settings: Settings = {
   plates: { kg: [...PLATES.kg], lb: [...PLATES.lb] },
   lastExport: null,
   todayChoice: null,
+  easyReminder: null,
+  easyHidden: null,
 }
 
 export const barbell: Gear = { equipment: 'barbell', bar: 20, step: 2.5, plates: PLATES.kg }
@@ -30,6 +32,7 @@ export function plan(): Data {
     schedule: makeSchedule({ kind: 'any', days: [0, 2, 4], workoutIds: ['a', 'b'], today: '2026-12-01' }),
     sessions: [],
     sets: [],
+    easyWeeks: [],
   }
 }
 

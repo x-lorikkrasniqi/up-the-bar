@@ -6,6 +6,8 @@ export interface DayBox {
   mark: string
   /** A training day. */
   on: boolean
+  /** In an easy week. */
+  easy?: boolean
   label?: string
   onTap?: () => void
   /** The dashed box that adds a day. */
@@ -17,7 +19,7 @@ export function Days({ days, picking = false }: { days: DayBox[]; picking?: bool
   return (
     <div className={picking ? 'days days-picking' : 'days'}>
       {days.map((box) => {
-        const look = box.add ? 'day day-add' : box.on ? 'day day-on' : 'day'
+        const look = box.add ? 'day day-add' : box.on ? (box.easy ? 'day day-on day-easy' : 'day day-on') : 'day'
         const inside = (
           <>
             <span>{box.day}</span>

@@ -79,6 +79,12 @@ export function longDate(day: string): string {
   return `${weekday(day)} ${date.getDate()} ${MONTHS[date.getMonth()]!}`
 }
 
+/** Mon 4 to Sun 10 January, or Mon 28 December to Sun 3 January */
+export function dateRange(first: string, last: string): string {
+  const start = first.slice(0, 7) === last.slice(0, 7) ? `${weekday(first)} ${parse(first).getDate()}` : longDate(first)
+  return `${start} to ${longDate(last)}`
+}
+
 /** Thursday 24 December */
 export function fullDate(day: string): string {
   return `${fullWeekday(day)} ${parse(day).getDate()} ${monthName(day)}`

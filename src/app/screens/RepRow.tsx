@@ -10,6 +10,8 @@ interface Props {
   goal: number
   /** False the first time, when there is nothing to beat yet. */
   showGoal: boolean
+  /** In an easy week the goal is only a suggestion. */
+  easy: boolean
   last?: number
   onSave: (reps: number) => void
 }
@@ -19,7 +21,7 @@ const TAP_MOVE = 10
 const STILL = 120
 
 /** All the rep numbers in a row that swipes sideways. A tap saves the set, a swipe never does. */
-export function RepRow({ set, numbers, first, goal, showGoal, last, onSave }: Props) {
+export function RepRow({ set, numbers, first, goal, showGoal, easy, last, onSave }: Props) {
   const row = useRef<HTMLDivElement>(null)
   const opened = useRef(false)
   const lastScroll = useRef(-STILL)
@@ -86,8 +88,8 @@ export function RepRow({ set, numbers, first, goal, showGoal, last, onSave }: Pr
       onKeyDown={onKeyDown}
     >
       {numbers.map((reps) => {
-        const kind = showGoal && reps === goal ? 'goal' : reps === last ? 'last' : ''
-        const extra = kind === 'goal' ? ', your goal' : kind === 'last' ? ', like last time' : ''
+        const kind = easy && reps === goal ? 'easy' : showGoal && reps === goal ? 'goal' : reps === last ? 'last' : ''
+        const extra = kind === 'goal' ? ', your goal' : kind === 'last' ? ', like last time' : kind === 'easy' ? ', easy' : ''
         return (
           <button
             key={reps}

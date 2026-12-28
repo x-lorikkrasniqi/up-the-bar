@@ -10,6 +10,10 @@ body {
   html:has(.up, .summary, .rest-go, .record) {
     background: var(--mint);
   }
+
+  html:has(.summary-easy) {
+    background: var(--easy);
+  }
 }
 
 .app {

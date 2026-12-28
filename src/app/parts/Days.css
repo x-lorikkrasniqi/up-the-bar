@@ -32,6 +32,10 @@
   color: var(--on-light);
 }
 
+.day-easy {
+  background: var(--easy);
+}
+
 .days-picking .day-on {
   background: var(--text);
 }

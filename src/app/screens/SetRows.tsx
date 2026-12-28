@@ -4,13 +4,17 @@ import type { View } from '../../logic/session'
 
 /** One row for each set: last time on top, today below. */
 export function SetRows({ view, active, onPick }: { view: View; active: number; onPick: (index: number) => void }) {
-  const { low, high, rows, last } = view
+  const { low, high, rows } = view
+  /** There is a number to aim for. */
+  const aim = view.last !== undefined || view.easy
+  /** Nothing to compare with today. */
+  const alone = view.back || view.easy
   const list = useRef<HTMLDivElement>(null)
   // On a short phone the open set could be behind the panel.
   useEffect(() => {
     if (active > 0) list.current?.querySelector('.set[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }, [active])
-  const shown = rows.flatMap((row) => [row.done?.reps, row.last, last && !row.done ? row.goal : undefined])
+  const shown = rows.flatMap((row) => [row.done?.reps, row.last, aim && !row.done ? row.goal : undefined])
   const cells = blockNumbers({ low, high }, shown.filter((reps) => reps !== undefined))
   // A number above every cell, or above every second one, and so on. The bottom of the range always has one.
   const every = Math.ceil(cells.length / 7)
@@ -24,13 +28,13 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
             <span key={reps}>{(reps - low) % every === 0 ? reps : ''}</span>
           ))}
         </div>
-        <div className="sets-numbers"><span>{view.back ? '' : 'Last'}</span><span>Today</span></div>
+        <div className="sets-numbers"><span>{alone ? '' : 'Last'}</span><span>Today</span></div>
       </div>
       {rows.map((row) => {
         const on = row.index === active
         const reps = row.done?.reps
-        const label = `Set ${row.index + 1}, ` + (view.back ? '' : `last time ${row.last ?? 'none'}, `) +
-          (reps !== undefined ? `today ${reps}, tap to change` : last ? `goal ${row.goal}` : 'not done yet')
+        const label = `Set ${row.index + 1}, ` + (alone ? '' : `last time ${row.last ?? 'none'}, `) +
+          (reps !== undefined ? `today ${reps}, tap to change` : aim ? `goal ${row.goal}` : 'not done yet')
         return (
           <button key={row.index} type="button" className="set" aria-label={label} aria-current={on || undefined}
             onClick={() => onPick(row.index)}>
@@ -43,7 +47,7 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
                     className={
                       reps !== undefined && reps >= cell
                         ? 'set-now set-now-on'
-                        : reps === undefined && last && row.goal === cell
+                        : reps === undefined && aim && row.goal === cell
                           ? 'set-now set-now-goal'
                           : 'set-now'
                     }
@@ -53,9 +57,9 @@ export function SetRows({ view, active, onPick }: { view: View; active: number; 
               ))}
             </span>
             <span className="sets-numbers">
-              <span className="set-before">{view.back ? '' : (row.last ?? '–')}</span>
+              <span className="set-before">{alone ? '' : (row.last ?? '–')}</span>
               <span className={reps !== undefined ? 'set-today set-today-done' : 'set-today'}>
-                {reps ?? (last ? row.goal : '–')}
+                {reps ?? (aim ? row.goal : '–')}
               </span>
             </span>
           </button>

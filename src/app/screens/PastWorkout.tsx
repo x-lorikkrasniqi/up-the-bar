@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addPastWorkout, deleteSession, newId, savePastSets } from '../../db/actions'
 import { fullDate, noonOf } from '../../logic/dates'
+import { easyOn } from '../../logic/easy'
 import { weightIn } from '../../logic/goals'
 import { forgottenWorkout, summaryOf, type PastSet } from '../../logic/session'
 import { count } from '../../logic/text'
@@ -62,7 +63,8 @@ export function PastWorkout({ data, id }: { data: Data; id: string }) {
 /** Adds a workout that was forgotten, filled in from the last one before that day. */
 export function AddPast({ data, workoutId, day }: { data: Data; workoutId: string; day: string }) {
   const workout = data.workouts.find((one) => one.id === workoutId)
-  const [{ items, known }] = useState(() => forgottenWorkout(data, workoutId, noonOf(day)))
+  const easy = easyOn(data, day) !== undefined
+  const [{ items, known }] = useState(() => forgottenWorkout(data, workoutId, noonOf(day), easy))
   if (!workout || items.length === 0) return <PageHead title={fullDate(day)} back={{ page: 'plan' }} backLabel="Back to plan" />
   const parts = items.map(({ item, sets }, i) => ({
     exercise: data.exercises.find((one) => one.id === item.exerciseId)!,
@@ -72,7 +74,7 @@ export function AddPast({ data, workoutId, day }: { data: Data; workoutId: strin
     <EditSets
       data={data}
       title={fullDate(day)}
-      info={known ? `${workout.name}, filled in from last time. Fix what was different.` : `${workout.name}. Tap a set to fix it.`}
+      info={known ? `${workout.name}, filled in ${easy ? 'for your easy week' : 'from last time'}. Fix what was different.` : `${workout.name}. Tap a set to fix it.`}
       start={parts}
       saveText="Save workout"
       onSave={(changed) =>

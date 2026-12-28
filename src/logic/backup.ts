@@ -1,7 +1,7 @@
 import { dayOf } from './dates'
 import { keepTakingTurns } from './schedule'
 import { inOrder } from './session'
-import type { Data, Exercise, Item, Missed, Moved, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
+import type { Data, EasyWeek, Exercise, Item, Missed, Moved, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
 
 export const BACKUP_APP = 'up-the-bar'
 /** 2 has the schedule. Files with version 1 are still fine. */
@@ -26,6 +26,7 @@ export const makeBackup = (data: Data, now: Date): Backup => ({
   schedule: data.schedule,
   sessions: data.sessions,
   sets: data.sets,
+  easyWeeks: data.easyWeeks,
 })
 
 type Check = (value: unknown) => boolean
@@ -66,6 +67,8 @@ const settings = shaped<Settings>({
   plates: perUnit(plates),
   lastExport: orNull(day),
   todayChoice: orNull(shaped({ date: day, workoutId: id, at: number })),
+  easyReminder: orNull(shaped({ weeks: wholeAbove, since: day })),
+  easyHidden: orNull(day),
 })
 
 const exercise = shaped<Exercise>({
@@ -149,6 +152,9 @@ const setRow = shaped<SetRow>({
   at: number,
 })
 
+const easyWeek: Check = (v) =>
+  shaped<EasyWeek>({ id, start: day, end: day })(v) && (v as EasyWeek).start <= (v as EasyWeek).end
+
 /** Checks the whole file before anything is touched. */
 export function readBackup(file: string): Backup | BackupProblem {
   let value: unknown
@@ -162,6 +168,9 @@ export function readBackup(file: string): Backup | BackupProblem {
   const isFirstVersion = value.version === 1
   // The first test version of step 2 had no missed or moved days yet.
   if (isObject(value.schedule)) value.schedule = { missed: [], moved: [], ...value.schedule }
+  // Files from before the easy week.
+  if (isObject(value.settings)) value.settings = { easyReminder: null, easyHidden: null, ...value.settings }
+  value.easyWeeks ??= []
   const complete =
     settings(value.settings) &&
     listOf(exercise)(value.exercises) &&
@@ -169,7 +178,8 @@ export function readBackup(file: string): Backup | BackupProblem {
     listOf(workoutExercise)(value.workoutExercises) &&
     (isFirstVersion || orNull(schedule)(value.schedule)) &&
     listOf(session)(value.sessions) &&
-    listOf(setRow)(value.sets)
+    listOf(setRow)(value.sets) &&
+    listOf(easyWeek)(value.easyWeeks)
   if (!complete) return 'damaged'
   const backup = value as unknown as Backup
   if (isFirstVersion) {
@@ -187,7 +197,7 @@ function savedOn(backup: Backup): string {
 
 /** Every row must have its own id, and must point to rows that are in the file. */
 function fitsTogether(backup: Backup): boolean {
-  const tables = [backup.exercises, backup.workouts, backup.workoutExercises, backup.sessions, backup.sets]
+  const tables = [backup.exercises, backup.workouts, backup.workoutExercises, backup.sessions, backup.sets, backup.easyWeeks]
   if (tables.some((rows) => new Set(rows.map((row) => row.id)).size !== rows.length)) return false
   const exercises = new Set(backup.exercises.map((row) => row.id))
   const workouts = new Set(backup.workouts.map((row) => row.id))

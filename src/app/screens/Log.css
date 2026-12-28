@@ -179,6 +179,18 @@
   }
 }
 
+.log-easy .set-now-on {
+  background: var(--easy);
+}
+
+.log-easy .set[aria-current] .set-now-goal {
+  border-color: var(--easy);
+}
+
+.log-easy .set .set-today-done {
+  color: var(--easy);
+}
+
 .set-before {
   color: var(--muted);
   font-size: 18px;
@@ -457,6 +469,11 @@
 
 .log-reps .log-reps-goal {
   background: var(--mint);
+  color: var(--on-light);
+}
+
+.log-reps .log-reps-easy {
+  background: var(--easy);
   color: var(--on-light);
 }
 

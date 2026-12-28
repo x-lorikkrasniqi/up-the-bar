@@ -85,6 +85,10 @@
   background: var(--mint);
 }
 
+.week span .week-easy.week-easy {
+  background: var(--easy);
+}
+
 .today-card {
   margin: 0 12px;
   padding: 14px 16px 16px;
@@ -126,6 +130,10 @@
   color: var(--on-light);
 }
 
+.today-card.today-card-easy {
+  background: var(--easy);
+}
+
 .today-card-done p {
   margin-top: 8px;
   color: inherit;
@@ -140,6 +148,24 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 8px;
+}
+
+.next-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.next-title span {
+  flex: none;
+  font-size: 14px;
+  color: var(--muted-on-panel);
+}
+
+.next-easy {
+  font-size: 26px;
+  font-weight: 800;
 }
 
 .next {

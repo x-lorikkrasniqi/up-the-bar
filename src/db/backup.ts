@@ -31,6 +31,7 @@ export async function importBackup(file: File): Promise<BackupProblem | null> {
     if (backup.schedule) await db.schedule.add(backup.schedule)
     await db.sessions.bulkAdd(backup.sessions)
     await db.sets.bulkAdd(backup.sets)
+    await db.easyWeeks.bulkAdd(backup.easyWeeks)
   })
   await refresh()
   return null

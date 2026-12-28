@@ -15,4 +15,11 @@ export function weightText(weight: number, unit: Unit, equipment: Gear['equipmen
   return weight > 0 ? `+${weight} ${unit}` : 'Bodyweight'
 }
 
+/** "Bench press, squat and deadlift" */
+export function namesText(names: string[]): string {
+  const [first = '', ...rest] = names
+  const all = [first, ...rest.map(inSentence)]
+  return all.length < 2 ? first : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`
+}
+
 export const repsText = (reps: number[]) => reps.join(', ')

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { newId, saveSchedule } from '../../db/actions'
-import { WEEK } from '../../logic/dates'
+import { newId, saveSchedule, stopEasyWeek } from '../../db/actions'
+import { dateRange, fullDate, WEEK } from '../../logic/dates'
+import { easyOn, easyPlanned } from '../../logic/easy'
 import { link } from '../../logic/routes'
 import { changeCycle, changeKind, cycleDay, inTurn, shortNames, trainable, turnsThisWeek } from '../../logic/schedule'
 import { inOrder, workoutRows } from '../../logic/session'
@@ -10,6 +11,7 @@ import { useToday } from '../hooks'
 import { go } from '../nav'
 import { Button } from '../parts/Button'
 import { Days, type DayBox } from '../parts/Days'
+import { EasySheet } from '../parts/EasySheet'
 import { Icon } from '../parts/Icon'
 import { Option } from '../parts/Option'
 import { Sheet } from '../parts/Sheet'
@@ -27,12 +29,11 @@ const KINDS: { kind: ScheduleKind; name: string; text: string }[] = [
 
 const MOST_CYCLE_DAYS = 14
 
-/** The easy week comes in part C. */
 export function Plan({ data, schedule, update }: { data: Data; schedule: Schedule; update: ReactNode }) {
   useEffect(() => keepDraft(null), [])
   const today = useToday()
-  /** 'schedule', or the day that is being changed. */
-  const [open, setOpen] = useState<'schedule' | number | null>(null)
+  /** 'schedule', 'easy', or the day that is being changed. */
+  const [open, setOpen] = useState<'schedule' | 'easy' | number | null>(null)
   const close = () => setOpen(null)
   const save = (next: Schedule) => {
     void saveSchedule(next)
@@ -69,6 +70,7 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
         <Icon name="next" size={20} />
       </button>
       <PlanDays data={data} schedule={schedule} today={today} onOpen={setOpen} onSave={save} />
+      <EasyRow data={data} today={today} onOpen={() => setOpen('easy')} />
       <section className="plan-workouts">
         <h2>Workouts</h2>
         {inOrder(data.workouts).map((workout) => (
@@ -87,6 +89,7 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
       </section>
       <Calendar data={data} today={today} names={names} />
 
+      {open === 'easy' && <EasySheet data={data} today={today} onClose={close} />}
       {open === 'schedule' && (
         <Sheet label="When do you train?" onClose={close}>
           <h2 className="plan-sheet-title">When do you train?</h2>
@@ -117,6 +120,29 @@ export function Plan({ data, schedule, update }: { data: Data; schedule: Schedul
   )
 }
 
+/** Starts an easy week, or shows the one that is planned or going on. */
+function EasyRow({ data, today, onOpen }: { data: Data; today: string; onOpen: () => void }) {
+  const now = easyOn(data, today)
+  const week = now ?? easyPlanned(data, today)
+  if (!week) {
+    return (
+      <button type="button" className="plan-easy" onClick={onOpen}>
+        Take an easy week
+        <Icon name="next" size={20} />
+      </button>
+    )
+  }
+  return (
+    <section className="plan-easy plan-easy-on">
+      <div>
+        <b>{now ? 'Easy week' : 'Easy week is planned'}</b>
+        <span>{now ? `Until ${fullDate(week.end)}` : dateRange(week.start, week.end)}</span>
+      </div>
+      <Button kind="dark" size="small" onClick={() => void stopEasyWeek()}>{now ? 'End it' : 'Cancel'}</Button>
+    </section>
+  )
+}
+
 function PlanDays({ data, schedule, today, onOpen, onSave }: {
   data: Data
   schedule: Schedule
@@ -126,9 +152,11 @@ function PlanDays({ data, schedule, today, onOpen, onSave }: {
 }) {
   const workouts = trainable(data)
   const short = shortNames(workouts)
+  // An easy week has every weekday once. The days of a cycle are not dates.
+  const easy = schedule.kind !== 'cycle' && easyOn(data, today) !== undefined
   const box = (key: string, day: string, id: string | null | undefined): DayBox => {
     const mark = (id && short.get(id)) || 'Rest'
-    return { key, day, mark, on: mark !== 'Rest' }
+    return { key, day, mark, on: mark !== 'Rest', easy }
   }
 
   if (schedule.kind === 'any') {

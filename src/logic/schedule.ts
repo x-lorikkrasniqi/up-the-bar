@@ -1,4 +1,5 @@
 import { addDays, dayInWeek, daysBetween, daysFrom } from './dates'
+import { easyOn } from './easy'
 import { finishedNewestFirst, inOrder, openSession, workoutRows } from './session'
 import type { Data, Missed, Schedule, ScheduleKind, Session, Workout } from './types'
 
@@ -270,7 +271,8 @@ export function homeToday(data: Data, today: string): Home {
   const workout = chosen ?? planned
   // Choosing a workout is an answer too.
   const missed = chosen ? undefined : askAboutMissed(data, today)
-  const off = daysOff(data, today) ?? 0
+  // An easy week is lighter already.
+  const off = easyOn(data, today) ? 0 : (daysOff(data, today) ?? 0)
   if (workout) return { kind: 'start', workout, planned, missed, daysOff: off >= LONG_BREAK ? off : undefined }
   if (trainable(data).length === 0) return { kind: 'empty' }
   return { kind: 'rest', next: upcoming(data, today, 1)[0], missed, early: doneEarly(data, today, today) }

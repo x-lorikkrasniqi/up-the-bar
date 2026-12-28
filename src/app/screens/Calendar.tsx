@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addDays, dayInWeek, daysFrom, fullDate, monthName, monthOf } from '../../logic/dates'
+import { easyDays, easyOn } from '../../logic/easy'
 import { missedDays, plannedOn, trainable } from '../../logic/schedule'
 import { finishedNewestFirst } from '../../logic/session'
 import { count } from '../../logic/text'
@@ -20,6 +21,7 @@ export function Calendar({ data, today, names }: { data: Data; today: string; na
   const sessions = finishedNewestFirst(data)
   const trained = new Set(sessions.map((session) => session.date))
   const missed = new Set(missedDays(data, today).map((one) => one.day))
+  const easy = easyDays(data)
   const inMonth = (set: Set<string>) => days.filter((day) => set.has(day)).length
   const missedCount = inMonth(missed)
   const year = first.slice(0, 4) === today.slice(0, 4) ? '' : ` ${first.slice(0, 4)}`
@@ -49,13 +51,14 @@ export function Calendar({ data, today, names }: { data: Data; today: string; na
           const isMissed = missed.has(day)
           const isPlanned = day >= today && !isTrained && plannedOn(data, today, day) !== undefined
           const look = isTrained ? 'trained' : isMissed ? 'missed' : isPlanned ? 'planned' : ''
+          const isEasy = isTrained ? easy.has(day) : isPlanned && easyOn(data, day) !== undefined
           const says =
-            isTrained ? ', trained, tap to open'
+            isTrained ? `, trained${isEasy ? ' easy' : ''}, tap to open`
             : isMissed ? ', missed, tap to add a workout'
             : day < today ? ', tap to add a workout'
-            : isPlanned ? ', planned' : ''
+            : isPlanned ? `, planned${isEasy ? ', easy week' : ''}` : ''
           const label = `${fullDate(day)}${day === today ? ', today' : ''}${says}`
-          const inside = <span className={look && `calendar-${look}`}>{Number(day.slice(8))}</span>
+          const inside = <span className={look && `calendar-${look}${isEasy ? ' calendar-easy' : ''}`}>{Number(day.slice(8))}</span>
           return isTrained || day < today ? (
             <button key={day} type="button" aria-label={label} onClick={() => openDay(day)}>{inside}</button>
           ) : (

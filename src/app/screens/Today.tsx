@@ -1,16 +1,20 @@
 import { useState, type ReactNode } from 'react'
-import { chooseToday, finishWorkout, newId, saveMissedAnswer, startWorkout } from '../../db/actions'
+import { chooseToday, finishWorkout, hideEasyQuestion, newId, saveMissedAnswer, startWorkout } from '../../db/actions'
 import { addDays, fullWeekday, onDay, pastDay, shortDate, weekday } from '../../logic/dates'
+import { easyDays, easyOn } from '../../logic/easy'
+import { askAboutEasy, type EasyQuestion } from '../../logic/easyAsk'
 import { link } from '../../logic/routes'
 import { homeToday, missedDays, trainable, upcoming, type MissedQuestion, type Upcoming } from '../../logic/schedule'
 import {
   lastSessionOf, lighterStart, nextItem, planItems, summaryOf, trainedDays, viewItem, viewOf, type View,
 } from '../../logic/session'
-import { count, inSentence, repsText, weightText } from '../../logic/text'
+import { count, inSentence, namesText, repsText, weightText } from '../../logic/text'
 import type { Data, Session, Workout } from '../../logic/types'
 import { useToday } from '../hooks'
 import { go } from '../nav'
 import { Button } from '../parts/Button'
+import { EasySheet } from '../parts/EasySheet'
+import { EasyStrip } from '../parts/EasyStrip'
 import { Sheet } from '../parts/Sheet'
 import './Today.css'
 
@@ -58,32 +62,36 @@ function Head({ data, today, title, note = '', trainedToday = false, rest = fals
   const days = [6, 5, 4, 3, 2, 1, 0].map((ago) => addDays(today, -ago))
   const trained = trainedDays(data, days)
   const missed = new Set(missedDays(data, today).map((one) => one.day))
+  const easy = easyDays(data)
   const names = days.slice(0, 6).filter((_, i) => trained[i]).map(weekday)
   const done = trainedToday || trained[6]
   const lost = days.filter((day) => missed.has(day)).map(weekday)
   const label = `Last 7 days: trained on ${[...names, ...(done ? ['today'] : [])].join(', ') || 'no day'}${lost.length > 0 ? `, missed ${lost.join(', ')}` : ''}${done || rest ? '' : ', today still to do'}`
   return (
-    <header className="today-head">
-      <div className={onChange ? 'today-title today-title-tall' : 'today-title'}>
-        <div>
-          <h1>{title}</h1>
-          {onChange && <span>{shortDate(today)}{note}</span>}
+    <>
+      <header className="today-head">
+        <div className={onChange ? 'today-title today-title-tall' : 'today-title'}>
+          <div>
+            <h1>{title}</h1>
+            {onChange && <span>{shortDate(today)}{note}</span>}
+          </div>
+          {onChange ? (
+            <Button kind="quiet" size="small" onClick={onChange}>Change</Button>
+          ) : (
+            <span>{shortDate(today)}</span>
+          )}
         </div>
-        {onChange ? (
-          <Button kind="quiet" size="small" onClick={onChange}>Change</Button>
-        ) : (
-          <span>{shortDate(today)}</span>
-        )}
-      </div>
-      <div className="week" role="img" aria-label={label}>
-        {days.map((day, i) => (
-          <span key={day} className={i < 6 ? '' : rest ? 'week-today week-rest' : 'week-today'}>
-            <i className={trained[i] ? 'week-done' : missed.has(day) ? 'week-missed' : ''} />
-            {i === 6 ? 'Today' : weekday(day)}
-          </span>
-        ))}
-      </div>
-    </header>
+        <div className="week" role="img" aria-label={label}>
+          {days.map((day, i) => (
+            <span key={day} className={i < 6 ? '' : rest ? 'week-today week-rest' : 'week-today'}>
+              <i className={trained[i] ? (easy.has(day) ? 'week-done week-easy' : 'week-done') : missed.has(day) ? 'week-missed' : ''} />
+              {i === 6 ? 'Today' : weekday(day)}
+            </span>
+          ))}
+        </div>
+      </header>
+      <EasyStrip data={data} today={today} />
+    </>
   )
 }
 
@@ -95,7 +103,11 @@ function Start({ data, workout, planned, missed, today }: {
   today: string
 }) {
   const [changing, setChanging] = useState(false)
-  const views = planItems(data, workout.id).map((item) => ({ item, view: viewItem(data, item, workout.id) }))
+  const [planning, setPlanning] = useState(false)
+  const easy = easyOn(data, today) !== undefined
+  // One question at a time.
+  const question = missed ? undefined : askAboutEasy(data, today)
+  const views = planItems(data, workout.id, easy).map((item) => ({ item, view: viewItem(data, item, workout.id, undefined, easy) }))
   const first = views[0]!
   const isNew = !data.sessions.some((session) => session.finishedAt !== null)
   const start = async (exerciseId: string) => {
@@ -113,6 +125,7 @@ function Start({ data, workout, planned, missed, today }: {
         onChange={isNew || missed ? undefined : () => setChanging(true)}
       />
       {missed && <MissedBusy question={missed} workout={workout} today={today} />}
+      {question && <EasyAsk question={question} onOpen={() => setPlanning(true)} />}
       {isNew ? (
         <section className="today-card today-card-big">
           <h2 className="today-first">Your first workout</h2>
@@ -121,9 +134,14 @@ function Start({ data, workout, planned, missed, today }: {
         </section>
       ) : (
         <section className="today-card">
-          <h2>{missed ? 'Today' : 'Next'}: {first.view.exercise.name}</h2>
+          <div className="next-title">
+            <h2>{missed ? 'Today' : 'Next'}: {first.view.exercise.name}</h2>
+            {first.view.easy && first.view.normal && first.view.normal.weight !== first.view.weight && (
+              <span>Normal: {weightText(first.view.normal.weight, first.view.unit, first.view.gear.equipment)}</span>
+            )}
+          </div>
           <NextUp view={first.view} />
-          <Button size="medium" kind={missed ? 'light' : 'main'} onClick={() => void start(first.item.exerciseId)}>
+          <Button size="medium" kind={missed || question ? 'light' : 'main'} onClick={() => void start(first.item.exerciseId)}>
             Start {missed ? inSentence(workout.name) : name}
           </Button>
         </section>
@@ -135,12 +153,12 @@ function Start({ data, workout, planned, missed, today }: {
             <button key={item.exerciseId} type="button" onClick={() => void start(item.exerciseId)}>
               <b>
                 {view.exercise.name}
-                {view.next?.up && <em>{upBy(view)} up</em>}
+                {view.next?.up && !easy && <em>{upBy(view)} up</em>}
               </b>
               {view.last ? (
                 <>
                   <b>{weightText(view.weight, view.unit, view.gear.equipment)}</b>
-                  <span className="today-goals">{repsText(view.rows.map((row) => row.goal))}</span>
+                  <span className="today-goals">{easy ? count(item.sets, 'set') : repsText(view.rows.map((row) => row.goal))}</span>
                 </>
               ) : (
                 <span>{count(item.sets, 'set')} of {item.low}–{item.high}</span>
@@ -155,8 +173,25 @@ function Start({ data, workout, planned, missed, today }: {
           <span>They show up here after your first workout.</span>
         </a>
       )}
+      {planning && <EasySheet data={data} today={today} onClose={() => setPlanning(false)} />}
       {changing && <Change data={data} current={workout} planned={planned} onClose={() => setChanging(false)} />}
     </>
+  )
+}
+
+function EasyAsk({ question, onOpen }: { question: EasyQuestion; onOpen: () => void }) {
+  const why = question.why === 'stuck'
+    ? `${namesText(question.names)} haven’t gone up in 3 workouts.`
+    : `You asked for a reminder every ${question.weeks} weeks.`
+  return (
+    <section className="today-card today-card-big easy-ask">
+      <h2>Time for an easy week?</h2>
+      <p>{why} A lighter week can help you recover.</p>
+      <div className="today-pair">
+        <Button size="medium" onClick={onOpen}>See easy week</Button>
+        <Button size="medium" kind="dark" className="button-plain" onClick={() => void hideEasyQuestion()}>Not now</Button>
+      </div>
+    </section>
   )
 }
 
@@ -168,7 +203,7 @@ function NextUp({ view }: { view: View }) {
   }
   const text = weightText(view.weight, view.unit, view.gear.equipment)
   const isBody = view.gear.equipment === 'bodyweight'
-  const small = String(view.weight).length > 3 || view.rows.length > 3
+  const small = String(view.weight).length > 3 || view.rows.length > 3 || view.easy
   return (
     <div className="next">
       {isBody ? (
@@ -178,12 +213,16 @@ function NextUp({ view }: { view: View }) {
           {view.weight}<span>{view.unit}</span>
         </span>
       )}
-      <div className="next-goals" style={{ '--sets': view.rows.length, '--set': view.rows.length > 3 ? '32px' : '44px' }}>
-        <span className="next-label">Last</span>
-        {view.rows.map((row) => <span key={row.index} className="next-last">{row.last ?? '–'}</span>)}
-        <span className="next-label">Goal</span>
-        {view.rows.map((row) => <b key={row.index}>{row.goal}</b>)}
-      </div>
+      {view.easy ? (
+        <span className="next-easy">{count(view.rows.length, 'set')} of {view.low}</span>
+      ) : (
+        <div className="next-goals" style={{ '--sets': view.rows.length, '--set': view.rows.length > 3 ? '32px' : '44px' }}>
+          <span className="next-label">Last</span>
+          {view.rows.map((row) => <span key={row.index} className="next-last">{row.last ?? '–'}</span>)}
+          <span className="next-label">Goal</span>
+          {view.rows.map((row) => <b key={row.index}>{row.goal}</b>)}
+        </div>
+      )}
     </div>
   )
 }
@@ -274,7 +313,7 @@ function DoneToday({ data, session, today }: { data: Data; session: Session; tod
   return (
     <>
       <Head data={data} today={today} title="Done for today" trainedToday />
-      <section className="today-card today-card-big today-card-done">
+      <section className={`today-card today-card-big today-card-done ${session.easy ? 'today-card-easy' : ''}`}>
         <h2>{session.name}: {count(summary.sets, 'set')}{records}</h2>
         <p>Eat, sleep, and come back{comeBack(today, next[0])}.</p>
         <Button kind="dark" size="medium" className="button-plain" onClick={() => go({ page: 'summary', id: session.id })}>
@@ -391,8 +430,11 @@ function ComingUp({ next }: { next: Upcoming[] }) {
 
 function RestDay({ data, next, early, today }: { data: Data; next?: Upcoming; early?: Session; today: string }) {
   const when = next?.day ? onDay(today, next.day) : ''
-  const views = next ? planItems(data, next.workout.id).map((item) => viewItem(data, item, next.workout.id)) : []
-  const known = views.some((view) => view.last)
+  const easy = easyOn(data, next?.day ?? today) !== undefined
+  const views = next
+    ? planItems(data, next.workout.id, easy).map((item) => viewItem(data, item, next.workout.id, undefined, easy))
+    : []
+  const known = !easy && views.some((view) => view.last)
   return (
     <>
       <Head data={data} today={today} title="Rest day" rest />

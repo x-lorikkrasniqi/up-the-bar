@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import { dayOf } from '../logic/dates'
 import { keepTakingTurns } from '../logic/schedule'
-import type { Exercise, Schedule, Session, SetRow, Workout, WorkoutExercise } from '../logic/types'
+import type { EasyWeek, Exercise, Schedule, Session, SetRow, Workout, WorkoutExercise } from '../logic/types'
 import { isFirstPlan, seedPlan } from './seed'
 
 export interface Setting {
@@ -21,6 +21,7 @@ export const db = new Dexie('up-the-bar') as Dexie & {
   schedule: EntityTable<Schedule, 'id'>
   sessions: EntityTable<Session, 'id'>
   sets: EntityTable<SetRow, 'id'>
+  easyWeeks: EntityTable<EasyWeek, 'id'>
 }
 
 db.version(1).stores({ settings: 'key' })
@@ -41,6 +42,9 @@ db.version(3).stores({}).upgrade(newFullBody)
 // Whoever has workouts already keeps them, taking turns, and never sees the setup.
 // A new phone skips the upgrades, so it has no schedule and starts with the setup.
 db.version(4).stores({ schedule: 'id' }).upgrade(addSchedule)
+
+// Nothing that is saved changes.
+db.version(5).stores({ easyWeeks: 'id' })
 
 async function addPlan(tx: Transaction) {
   const plan = seedPlan()

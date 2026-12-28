@@ -389,6 +389,14 @@
   border: 2px dashed var(--mint);
 }
 
+.calendar-days .calendar-easy {
+  border-color: var(--easy);
+}
+
+.calendar-days .calendar-trained.calendar-easy {
+  background: var(--easy);
+}
+
 .calendar > p {
   margin-top: 4px;
   font-size: 14px;

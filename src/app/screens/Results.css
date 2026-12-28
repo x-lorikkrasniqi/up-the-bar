@@ -183,6 +183,19 @@
   font-weight: 700;
 }
 
+.summary-easy .summary-head {
+  background: var(--easy);
+}
+
+.summary-list.summary-list-easy h2 {
+  margin-bottom: 4px;
+}
+
+.summary-list-easy > p {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
 .summary-line {
   padding: 11px 0;
   border-top: 1px solid var(--line);
@@ -217,5 +230,19 @@
 }
 
 .summary-line .not-better {
+  color: var(--muted);
+}
+
+.summary-list-easy .summary-line {
+  align-items: baseline;
+}
+
+.summary-list-easy .summary-line b + b {
+  font-size: 16px;
+}
+
+.summary-list-easy .summary-line span {
+  grid-column: 1 / -1;
+  text-align: left;
   color: var(--muted);
 }

@@ -10,11 +10,13 @@ export const DEFAULTS: Settings = {
   plates: { kg: [...PLATES.kg], lb: [...PLATES.lb] },
   lastExport: null,
   todayChoice: null,
+  easyReminder: null,
+  easyHidden: null,
 }
 
 export async function readAll(): Promise<Data> {
   return db.transaction('r', db.tables, async () => {
-    const [settings, exercises, workouts, workoutExercises, schedule, sessions, sets] = await Promise.all([
+    const [settings, exercises, workouts, workoutExercises, schedule, sessions, sets, easyWeeks] = await Promise.all([
       db.settings.toArray(),
       db.exercises.toArray(),
       db.workouts.toArray(),
@@ -22,11 +24,12 @@ export async function readAll(): Promise<Data> {
       db.schedule.get('plan'),
       db.sessions.toArray(),
       db.sets.toArray(),
+      db.easyWeeks.toArray(),
     ])
     const saved = Object.fromEntries(settings.map((row) => [row.key, row.value])) as Partial<Settings>
     return {
       settings: { ...DEFAULTS, ...saved },
-      exercises, workouts, workoutExercises, sessions, sets,
+      exercises, workouts, workoutExercises, sessions, sets, easyWeeks,
       // The first test version of step 2 had no missed or moved days yet.
       schedule: schedule ? { ...schedule, missed: schedule.missed ?? [], moved: schedule.moved ?? [] } : null,
     }
