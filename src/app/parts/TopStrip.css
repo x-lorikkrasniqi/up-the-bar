@@ -1,0 +1,39 @@
+/* iOS 26 and later blur the top of an installed app, unless a fixed element at the top gives iOS a solid
+   colour. The rules: at least 90% wide, more than 10 px high, over the point 4 px from the top centre.
+   iOS reads the colour from the CSS, so the strip paints nothing itself and cannot cover anything.
+   https://github.com/rexdotsh/ios-pwa-top-blur */
+.top-strip {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .top-strip {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    display: block;
+    height: 12px;
+    background-color: var(--background);
+    -webkit-background-clip: text;
+    background-clip: text;
+    pointer-events: none;
+  }
+
+  /* The same colour as the top of the screen below it. */
+  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record) .top-strip {
+    background-color: var(--mint);
+  }
+
+  :root:has(.rest-full-whole) .top-strip {
+    background-color: var(--panel);
+  }
+
+  /* An open sheet makes the screen behind it darker. */
+  :root .sheet .top-strip {
+    background-color: var(--background);
+  }
+
+  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record) .sheet .top-strip {
+    background-color: var(--mint-shaded);
+  }
+}

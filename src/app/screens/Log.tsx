@@ -254,7 +254,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
       </div>
 
       {covered && left > 0 && (
-        <div className="rest-full">
+        <div className={share === 100 ? 'rest-full rest-full-whole' : 'rest-full'}>
           <div className="rest-full-level" style={{ height: `${share}%` }} />
           <div className="rest-full-inside">
             <p>Rest</p>

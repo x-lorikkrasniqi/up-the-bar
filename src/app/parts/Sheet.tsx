@@ -32,6 +32,8 @@ export function Sheet({ label, onClose, children }: Props) {
         onClose()
       }}
     >
+      {/* The page's own strip is below an open sheet, so iOS cannot see it. */}
+      <div className="top-strip" aria-hidden="true" />
       <button type="button" className="sheet-shade" aria-label="Close" onClick={onClose} />
       <div ref={panel} className="sheet-panel" tabIndex={-1}>
         {children}

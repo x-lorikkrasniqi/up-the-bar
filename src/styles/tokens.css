@@ -12,6 +12,8 @@
   --danger: #ff9d85;
   --on-light: #000000;
   --shade: rgb(0 0 0 / 0.65);
+  /* Mint with the shade on top. */
+  --mint-shaded: #214e3e;
   --steel: #b9c6c8;
 
   --plate-kg-25: #e5533f;

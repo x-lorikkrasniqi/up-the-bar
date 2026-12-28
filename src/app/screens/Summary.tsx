@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { compare } from '../../logic/coach'
 import { count, repsText, weightText } from '../../logic/text'
 import { summaryOf } from '../../logic/session'
@@ -9,10 +10,15 @@ import './Results.css'
 export function Summary({ data, sessionId }: { data: Data; sessionId: string }) {
   const session = data.sessions.find((one) => one.id === sessionId)
   const { unit } = data.settings
+  /** The mint part is scrolled away. */
+  const [scrolled, setScrolled] = useState(false)
   const summary = session && summaryOf(data, session)
   return (
-    <main className="summary">
-      <div className="summary-scroll">
+    <main className={scrolled ? 'summary summary-scrolled' : 'summary'}>
+      <div className="summary-scroll" onScroll={(event) => {
+        const head = event.currentTarget.querySelector<HTMLElement>('.summary-head')
+        setScrolled(head !== null && event.currentTarget.scrollTop >= head.offsetHeight)
+      }}>
         {session && summary && (
           <>
             <header className="summary-head">

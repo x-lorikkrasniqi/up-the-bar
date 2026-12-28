@@ -17,6 +17,7 @@ import { SettingsPage } from './screens/SettingsPage'
 import { Summary } from './screens/Summary'
 import { Today } from './screens/Today'
 import './App.css'
+import './parts/TopStrip.css'
 
 export function App() {
   const data = useData()
