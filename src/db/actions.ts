@@ -1,6 +1,6 @@
 import { dayOf } from '../logic/dates'
 import { LIBRARY } from '../logic/library'
-import { moveLater, newItem, openSession, planItems } from '../logic/session'
+import { hasSetsLeft, moveLater, newItem, openSession, planItems } from '../logic/session'
 import type { Exercise, Item, Rest, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
 import { db } from './db'
 import { readAll, refresh } from './store'
@@ -86,7 +86,7 @@ export async function addToSession(exerciseIds: string[]) {
       .filter((item) => !session.items.some((old) => old.exerciseId === item.exerciseId))
       .map((item) => ({ ...item, id: newId() }))
     if (fresh.length === 0) return
-    await db.sessions.update(session.id, { items: [...session.items, ...fresh], current: fresh[0]!.id, rest: null })
+    await db.sessions.update(session.id, { items: [...session.items, ...fresh], current: fresh[0]!.id })
   })
 }
 
@@ -163,11 +163,11 @@ export async function saveSet(
     }
     await db.sets.put(set)
     if (!old) {
-      const done = await db.sets.where('sessionId').equals(now.id).filter((one) => one.itemId === item.id).count()
+      const sets = await db.sets.where('sessionId').equals(now.id).toArray()
       const items = now.items.map((one) =>
         one.id === item.id ? { ...one, weight: values.weight, unit: values.unit } : one,
       )
-      const rest = done < savedItem.sets ? { endsAt: at + restSeconds * 1000, seconds: restSeconds } : null
+      const rest = hasSetsLeft(now.items, sets) ? { endsAt: at + restSeconds * 1000, seconds: restSeconds } : null
       await db.sessions.update(now.id, { items, rest })
     }
     return { set, old, item: savedItem, rest: now.rest }

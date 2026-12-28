@@ -9,6 +9,13 @@ Items marked **(default)** were not discussed in detail. Build them this way, bu
 - **Range**: lowest and highest reps, for example 8 to 12.
 - **Normal session**: not an easy week. Warm-ups are never part of the sets.
 
+## Full body A and B
+
+The two workouts that are ready to use. 3 sets of each exercise.
+
+- **Full body A**: bench press 8 to 12, squat 6 to 10, barbell row 8 to 12, hanging leg raise 8 to 15.
+- **Full body B**: deadlift 5 to 8, overhead press 6 to 10, lat pulldown 8 to 12, lunge 8 to 12.
+
 ## Goals
 
 1. Goal for each set = last time's reps for that set + 1, never above the top of the range.
@@ -52,6 +59,7 @@ Example: 60 kg for 10, 9, 8 in range 8 to 12. Next goals: 11, 10, 9. After 12, 1
 
 - Save the end time, not a counter, so it is right after the app was in the background.
 - Normal rest is 2:00 and can be changed in Settings. Each exercise can have its own rest. -15, +15 and Skip change only the current rest.
+- It also starts after the last set of an exercise, with the rest time of the exercise just finished. The small timer shows above the "Next" button and keeps running when the next exercise opens. It does not start after the last set of the whole workout.
 - Alert: Sound, Vibrate or Off. Hide Vibrate when the phone does not support it. Play the sound with Web Audio, started by a tap.
 - Settings says that it cannot ring while the phone is locked or another app is open.
 

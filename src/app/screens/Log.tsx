@@ -124,11 +124,22 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const plus = plusWeight(weight, gear)
   const warm = warmUps(weight, gear)
   const canWarm = !undo && !picked && view.last !== undefined && view.sets.length === 0 && warm.length > 0
+  const nextView = next && viewOf(data, session, next)
   const nextUp = logging
     ? `Next: set ${active + 1}, ${inSentence(weightText(weight, unit, gear.equipment))}` + (view.last ? `, goal ${goal}` : '')
-    : ''
+    : nextView
+      ? `Next: ${inSentence(nextView.exercise.name)}, ${inSentence(weightText(nextView.weight, unit, nextView.gear.equipment))}` +
+        (nextView.last ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
+      : ''
   const index = session.items.indexOf(item)
-  const covered = full && logging && rest !== null
+  const covered = full && rest !== null
+
+  /** The mint button when every set is done. */
+  const moveOn = view.top
+    ? { text: 'Finish exercise', act: () => go({ page: 'up', id: item.id }) }
+    : next
+      ? { text: `Next: ${nameOf(data, next)}`, act: () => void openItem(session.id, next.id) }
+      : { text: 'Finish workout', act: () => void finish() }
 
   return (
     <main className="log">
@@ -159,7 +170,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
         </div>
 
         <div className="log-panel">
-          {left > 0 && logging && (
+          {left > 0 && (
             <div className="rest">
               <div className="rest-row">
                 <button type="button" className="rest-open" aria-label="Show the rest timer full screen" onClick={() => setFull(true)}>
@@ -228,13 +239,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
               }}>
                 Add another set
               </Button>
-              {view.top ? (
-                <Button onClick={() => go({ page: 'up', id: item.id })}>Finish exercise</Button>
-              ) : next ? (
-                <Button onClick={() => void openItem(session.id, next.id)}>Next: {nameOf(data, next)}</Button>
-              ) : (
-                <Button onClick={() => void finish()}>Finish workout</Button>
-              )}
+              <Button onClick={moveOn.act}>{moveOn.text}</Button>
             </div>
           )}
         </div>
@@ -271,7 +276,9 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
           <p role="status">Rest is over</p>
           <p className="rest-go-word">Go</p>
           <p>{nextUp}</p>
-          <Button kind="dark" autoFocus onClick={() => setFull(false)}>Log this set</Button>
+          <Button kind="dark" autoFocus onClick={logging ? () => setFull(false) : moveOn.act}>
+            {logging ? 'Log this set' : moveOn.text}
+          </Button>
         </div>
       )}
 

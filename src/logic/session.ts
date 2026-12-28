@@ -184,6 +184,11 @@ export function nextItem(data: Data, session: Session, from: string): Item | und
   })
 }
 
+/** False after the last set of the whole workout. Then there is nothing left to rest for. */
+export function hasSetsLeft(items: Item[], sets: SetRow[]): boolean {
+  return items.some((item) => sets.filter((set) => set.itemId === item.id).length < item.sets)
+}
+
 /** "Do it later": the open exercise moves behind the last one that still has sets to do. */
 export function moveLater(data: Data, session: Session): Pick<Session, 'items' | 'current'> | null {
   const item = session.items.find((one) => one.id === session.current)

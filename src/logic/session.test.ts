@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { coach, compare } from './coach'
 import { nextTime } from './goals'
 import {
-  homeToday, moveLater, nextItem, nextWorkout, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
+  hasSetsLeft, homeToday, moveLater, nextItem, nextWorkout, pastOf, planItems, recordsOf, summaryOf, viewItem, viewOf,
 } from './session'
 import { plan, train } from './testdata'
 import type { Data, Session } from './types'
@@ -88,6 +88,16 @@ describe('during a workout', () => {
     expect(nextItem(data, session, first!.id)?.id).toBe(second!.id)
     expect(nextItem(data, session, second!.id)?.id).toBe(first!.id)
     expect(moveLater(data, session)).toMatchObject({ current: second!.id, items: [{ id: second!.id }, { id: first!.id }] })
+  })
+
+  it('rests after every set, except the last one of the whole workout', () => {
+    const log = (pullUps: number[]) => {
+      const data = train(plan(), 3, 'a', { 'bench-press': { weight: 60, reps: [10, 9, 8] }, 'pull-ups': { weight: 0, reps: pullUps } })
+      return hasSetsLeft(data.sessions[0]!.items, data.sets)
+    }
+    expect(log([])).toBe(true)
+    expect(log([8, 7])).toBe(true)
+    expect(log([8, 7, 6])).toBe(false)
   })
 
   it('cannot move the only exercise that is left', () => {
