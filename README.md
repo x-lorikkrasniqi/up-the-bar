@@ -13,7 +13,7 @@ React, TypeScript, Vite, Dexie (IndexedDB), vite-plugin-pwa, Vitest.
 
 ## Run it
 
-You need Node 22.12 or newer. With [nvm](https://github.com/nvm-sh/nvm), `nvm use` picks the right version from `.nvmrc`.
+You need Node 22.19 or newer. With [nvm](https://github.com/nvm-sh/nvm), `nvm use` picks the right version from `.nvmrc`.
 
 ```bash
 npm install

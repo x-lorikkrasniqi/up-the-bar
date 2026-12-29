@@ -13,5 +13,8 @@
   // Without this line, a deploy takes the domain away.
   "routes": [{ "pattern": "upthebar.app", "custom_domain": true }],
   // With a domain, this address turns off unless it says true.
-  "workers_dev": true
+  "workers_dev": true,
+  // Cloudflare puts every other branch on its own test address, and needs this block for it. It is empty,
+  // because the tests need no settings of their own. It changes nothing for the real website.
+  "previews": {}
 }

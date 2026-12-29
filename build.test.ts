@@ -100,7 +100,7 @@ it('keeps the domain and the workers.dev address at every deploy', async () => {
   const text = await readFile(join(import.meta.dirname, 'wrangler.jsonc'), 'utf8')
   const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, '')) as Record<string, unknown>
   expect(config).toMatchObject({
-    name: 'up-the-bar', workers_dev: true, routes: [{ pattern: 'upthebar.app', custom_domain: true }],
+    name: 'up-the-bar', workers_dev: true, previews: {}, routes: [{ pattern: 'upthebar.app', custom_domain: true }],
     assets: { directory: './dist', not_found_handling: '404-page' },
   })
 })
