@@ -18,7 +18,8 @@ export function Sheet({ label, onClose, children }: Props) {
   useLayoutEffect(() => {
     const element = dialog.current
     element?.showModal()
-    panel.current?.focus()
+    // The panel is still below the screen. Without this, the browser scrolls the whole sheet up to it.
+    panel.current?.focus({ preventScroll: true })
     return () => element?.close()
   }, [])
 

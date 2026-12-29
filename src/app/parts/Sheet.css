@@ -8,7 +8,8 @@
   border: 0;
   background: none;
   color: inherit;
-  overflow: hidden;
+  /* Not hidden: the browser can still scroll that by itself, for example to show what has the focus. */
+  overflow: clip;
 }
 
 .sheet::backdrop {
@@ -20,6 +21,7 @@
   inset: 0;
   width: 100%;
   background: var(--shade);
+  animation: sheet-shade 0.22s ease-out;
 }
 
 .sheet-panel {
@@ -40,5 +42,11 @@
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-shade {
+  from {
+    opacity: 0;
   }
 }
