@@ -20,6 +20,7 @@ import { Plates } from './screens/Plates'
 import { ProgressPage } from './screens/ProgressPage'
 import { Setup } from './screens/Setup'
 import { SettingsPage } from './screens/SettingsPage'
+import { Supplements } from './screens/Supplements'
 import { Summary } from './screens/Summary'
 import { Today } from './screens/Today'
 import './App.css'
@@ -82,6 +83,8 @@ function Pages({ data }: { data: Data }) {
         return <Summary data={data} sessionId={route.id} />
       case 'plates':
         return <Plates settings={data.settings} />
+      case 'supplements':
+        return <Supplements data={data} />
       case 'exercises':
         return <Exercises data={data} />
       case 'workout':

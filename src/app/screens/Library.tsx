@@ -3,6 +3,7 @@ import { LIBRARY } from '../../logic/library'
 import type { Target } from '../../logic/routes'
 import { openSession, workoutRows } from '../../logic/session'
 import { count } from '../../logic/text'
+import { rangeText } from '../../logic/timed'
 import type { Data, Equipment, Exercise } from '../../logic/types'
 import { addExercises, backFrom } from '../addExercises'
 import { go, goInstead } from '../nav'
@@ -20,6 +21,8 @@ const FILTERS: { value: Filter; name: string }[] = [
   { value: 'dumbbell', name: 'Dumbbell' },
   { value: 'machine', name: 'Machine' },
   { value: 'bodyweight', name: 'Bodyweight' },
+  { value: 'cardio', name: 'Cardio' },
+  { value: 'hold', name: 'Timed' },
 ]
 
 /** The ones that are already there do not need to be added again. */
@@ -84,7 +87,7 @@ export function Library({ data, target }: { data: Data; target: Target }) {
             <button key={exercise.id} type="button" aria-pressed={on} onClick={() => toggle(exercise.id)}>
               <span>
                 <b>{exercise.name}</b>
-                <span>{muscle && `${muscle}, `}{exercise.low}–{exercise.high} reps</span>
+                <span>{muscle && `${muscle}, `}{rangeText(exercise.low, exercise.high, exercise.equipment)}</span>
               </span>
               <span className="tick">{on && <Icon name="tick" size={18} />}</span>
             </button>

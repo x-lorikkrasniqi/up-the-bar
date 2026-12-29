@@ -3,6 +3,7 @@ import { saveSettings } from '../../db/actions'
 import { exportBackup } from '../../db/backup'
 import { clock, longDate } from '../../logic/dates'
 import { link } from '../../logic/routes'
+import { inTimeOrder } from '../../logic/supplements'
 import type { Alert, Data, Unit } from '../../logic/types'
 import { tryImport } from '../backupText'
 import { Ask } from '../parts/Ask'
@@ -64,13 +65,22 @@ export function SettingsPage({ data, update }: { data: Data; update: ReactNode }
           </div>
           <p>It can’t ring while your phone is locked or another app is open. Your screen stays on during a workout.</p>
         </section>
-        <a className="card settings-link" href={link({ page: 'plates' })}>
-          <span>
-            <span>My plates</span>
-            <b>{plates[unit].join(', ')} {unit}</b>
-          </span>
-          <Icon name="next" size={20} />
-        </a>
+        <div className="card settings-links">
+          <a className="settings-link" href={link({ page: 'plates' })}>
+            <span>
+              <span>My plates</span>
+              <b>{plates[unit].join(', ')} {unit}</b>
+            </span>
+            <Icon name="next" size={20} />
+          </a>
+          <a className="settings-link" href={link({ page: 'supplements' })}>
+            <span>
+              <span>Supplements</span>
+              <b>{inTimeOrder(data.supplements).map((one) => `${one.name}, ${one.time}`).join(' · ') || 'None'}</b>
+            </span>
+            <Icon name="next" size={20} />
+          </a>
+        </div>
         <section className="settings-backup">
           <h2>Backup</h2>
           <p>Your workouts are stored only on this phone. Export a file now and then to keep a copy.</p>

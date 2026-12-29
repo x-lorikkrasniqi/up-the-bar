@@ -1,7 +1,9 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import { dayOf } from '../logic/dates'
 import { keepTakingTurns } from '../logic/schedule'
-import type { EasyWeek, Exercise, Schedule, Session, SetRow, Workout, WorkoutExercise } from '../logic/types'
+import type {
+  EasyWeek, Exercise, Schedule, Session, SetRow, Supplement, SupplementTick, Workout, WorkoutExercise,
+} from '../logic/types'
 import { isFirstPlan, seedPlan } from './seed'
 
 export interface Setting {
@@ -22,6 +24,8 @@ export const db = new Dexie('up-the-bar') as Dexie & {
   sessions: EntityTable<Session, 'id'>
   sets: EntityTable<SetRow, 'id'>
   easyWeeks: EntityTable<EasyWeek, 'id'>
+  supplements: EntityTable<Supplement, 'id'>
+  supplementTicks: EntityTable<SupplementTick, 'id'>
 }
 
 db.version(1).stores({ settings: 'key' })
@@ -45,6 +49,9 @@ db.version(4).stores({ schedule: 'id' }).upgrade(addSchedule)
 
 // Nothing that is saved changes.
 db.version(5).stores({ easyWeeks: 'id' })
+
+// Cardio and holds need no change: old exercises and sets stay as they are.
+db.version(6).stores({ supplements: 'id', supplementTicks: 'id, supplementId' })
 
 async function addPlan(tx: Transaction) {
   const plan = seedPlan()

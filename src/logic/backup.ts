@@ -1,11 +1,14 @@
 import { dayOf } from './dates'
 import { keepTakingTurns } from './schedule'
 import { inOrder } from './session'
-import type { Data, EasyWeek, Exercise, Item, Missed, Moved, Schedule, Session, SetRow, Settings, Workout, WorkoutExercise } from './types'
+import type {
+  Clock, Data, EasyWeek, Exercise, Item, Missed, Moved, Schedule, Session, SetRow, Settings, Supplement, SupplementTick,
+  Workout, WorkoutExercise,
+} from './types'
 
 export const BACKUP_APP = 'up-the-bar'
-/** 2 has the schedule. Files with version 1 are still fine. */
-export const BACKUP_VERSION = 2
+/** 2 has the schedule, 3 has cardio, holds and supplements. Files with version 1 and 2 are still fine. */
+export const BACKUP_VERSION = 3
 
 export interface Backup extends Data {
   app: typeof BACKUP_APP
@@ -27,6 +30,8 @@ export const makeBackup = (data: Data, now: Date): Backup => ({
   sessions: data.sessions,
   sets: data.sets,
   easyWeeks: data.easyWeeks,
+  supplements: data.supplements,
+  supplementTicks: data.supplementTicks,
 })
 
 type Check = (value: unknown) => boolean
@@ -74,7 +79,8 @@ const settings = shaped<Settings>({
 const exercise = shaped<Exercise>({
   id,
   name: text,
-  equipment: oneOf('barbell', 'dumbbell', 'machine', 'bodyweight'),
+  equipment: oneOf('barbell', 'dumbbell', 'machine', 'bodyweight', 'cardio', 'hold'),
+  effort: orMissing(oneOf('speed', 'level', 'none')),
   bar: perUnit(above),
   step: perUnit(above),
   low: wholeAbove,
@@ -123,6 +129,8 @@ const item = shaped<Item>({
   unit,
   stayed: flag,
   warm: listOf(whole),
+  clock: orMissing(shaped<Clock>({ index: whole, startedAt: orNull(number), before: amount })),
+  distance: orMissing(above),
 })
 
 const session = shaped<Session>({
@@ -149,11 +157,15 @@ const setRow = shaped<SetRow>({
   weight: amount,
   unit,
   reps: wholeAbove,
+  distance: orMissing(above),
   at: number,
 })
 
 const easyWeek: Check = (v) =>
   shaped<EasyWeek>({ id, start: day, end: day })(v) && (v as EasyWeek).start <= (v as EasyWeek).end
+
+const supplement = shaped<Supplement>({ id, name: text, time: (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) })
+const supplementTick = shaped<SupplementTick>({ id, supplementId: id, day })
 
 /** Checks the whole file before anything is touched. */
 export function readBackup(file: string): Backup | BackupProblem {
@@ -173,6 +185,9 @@ export function readBackup(file: string): Backup | BackupProblem {
   // Files from before the easy week.
   if (isObject(value.settings)) value.settings = { easyReminder: null, easyHidden: null, ...value.settings }
   value.easyWeeks ??= []
+  // Files from before supplements.
+  value.supplements ??= []
+  value.supplementTicks ??= []
   const complete =
     settings(value.settings) &&
     listOf(exercise)(value.exercises) &&
@@ -181,14 +196,16 @@ export function readBackup(file: string): Backup | BackupProblem {
     (isFirstVersion || orNull(schedule)(value.schedule)) &&
     listOf(session)(value.sessions) &&
     listOf(setRow)(value.sets) &&
-    listOf(easyWeek)(value.easyWeeks)
+    listOf(easyWeek)(value.easyWeeks) &&
+    listOf(supplement)(value.supplements) &&
+    listOf(supplementTick)(value.supplementTicks)
   if (!complete) return 'damaged'
   const backup = value as unknown as Backup
   if (isFirstVersion) {
     const ids = inOrder(backup.workouts).map((one) => one.id)
     backup.schedule = ids.length > 0 ? keepTakingTurns(ids, savedOn(backup)) : null
-    backup.version = BACKUP_VERSION
   }
+  backup.version = BACKUP_VERSION
   return fitsTogether(backup) ? backup : 'damaged'
 }
 
@@ -199,7 +216,10 @@ function savedOn(backup: Backup): string {
 
 /** Every row must have its own id, and must point to rows that are in the file. */
 function fitsTogether(backup: Backup): boolean {
-  const tables = [backup.exercises, backup.workouts, backup.workoutExercises, backup.sessions, backup.sets, backup.easyWeeks]
+  const tables = [
+    backup.exercises, backup.workouts, backup.workoutExercises, backup.sessions, backup.sets, backup.easyWeeks,
+    backup.supplements, backup.supplementTicks,
+  ]
   if (tables.some((rows) => new Set(rows.map((row) => row.id)).size !== rows.length)) return false
   const exercises = new Set(backup.exercises.map((row) => row.id))
   const workouts = new Set(backup.workouts.map((row) => row.id))

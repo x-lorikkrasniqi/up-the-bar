@@ -10,12 +10,14 @@ interface Props {
   danger?: boolean
   onYes: () => void
   onNo: () => void
+  /** Closing without an answer. The same as "no" when it is missing. */
+  onClose?: () => void
 }
 
 /** A question in a sheet with two answers. */
-export function Ask({ title, text, yes, no, danger = false, onYes, onNo }: Props) {
+export function Ask({ title, text, yes, no, danger = false, onYes, onNo, onClose = onNo }: Props) {
   return (
-    <Sheet label={title} onClose={onNo}>
+    <Sheet label={title} onClose={onClose}>
       <h2>{title}</h2>
       <p className="sheet-text">{text}</p>
       <Button kind={danger ? 'danger' : 'main'} onClick={onYes}>

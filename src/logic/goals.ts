@@ -1,12 +1,13 @@
 import type { Unit } from './types'
-import { clean, convert, toKg } from './units'
-import { heavier, roundWeight, type Gear } from './weights'
+import { clean, toKg } from './units'
+import { convertLoad, heavier, type Gear } from './weights'
 
 export interface DoneSet {
   index: number
   weight: number
   unit: Unit
   reps: number
+  distance?: number
 }
 
 /** One exercise in one session that is already done. */
@@ -55,24 +56,33 @@ export interface Next {
 
 /** The weight of a set in today's unit. It is rounded only when the unit changed. */
 export function weightIn(set: Pick<DoneSet, 'weight' | 'unit'>, unit: Unit, gear: Gear): number {
-  return set.unit === unit ? clean(set.weight) : roundWeight(convert(set.weight, set.unit, unit), gear)
+  return clean(convertLoad(set.weight, set.unit, unit, gear))
+}
+
+/** A bit more than last time: 1 rep, 5 seconds, or 1 to 2 minutes. */
+export function aBitMore(last: number, gear?: Pick<Gear, 'equipment'>): number {
+  if (gear?.equipment === 'hold') return last + 5
+  if (gear?.equipment !== 'cardio') return last + 1
+  // The goal is a whole minute. Nobody aims for 21:44.
+  return Math.round(last / 60) * 60 + (last >= 20 * 60 ? 120 : 60)
 }
 
 /** The goal for one set. With more weight than last time, it starts at the bottom of the range. */
-export function goalFor(last: Past, range: Range, index: number, heavierThanLast: boolean): number {
+export function goalFor(last: Past, range: Range, index: number, heavierThanLast: boolean, gear?: Pick<Gear, 'equipment'>): number {
   const reps = last.sets.find((set) => set.index === index)?.reps
-  return heavierThanLast || reps === undefined ? range.low : Math.min(range.high, reps + 1)
+  return heavierThanLast || reps === undefined ? range.low : Math.min(range.high, aBitMore(reps, gear))
 }
 
 /** What to do next time, worked out from last time. */
 export function nextTime(last: Past, range: Range, unit: Unit, gear: Gear): Next {
   const lastWeight = weightIn(workingSet(last.sets), unit, gear)
-  const up = reachedTop(last, range.high)
+  // Cardio without speed or level has nothing to add. It stays at the top.
+  const up = reachedTop(last, range.high) && gear.effort !== 'none'
   return {
     lastWeight,
     up,
     weight: up ? heavier(lastWeight, gear) : lastWeight,
-    goal: (index) => goalFor(last, range, index, up),
+    goal: (index) => goalFor(last, range, index, up, gear),
   }
 }
 

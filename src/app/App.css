@@ -7,7 +7,7 @@ body {
 
 /* An installed iPhone app shows this colour behind the clock, so mint screens stay mint to the top. */
 @media (max-width: 430px) {
-  html:has(.up, .summary, .rest-go, .record) {
+  html:has(.up, .summary, .rest-go, .record, .holding-record) {
     background: var(--mint);
   }
 

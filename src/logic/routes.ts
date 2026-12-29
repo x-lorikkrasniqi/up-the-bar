@@ -18,7 +18,7 @@ export type Target =
 
 export type Route =
   | { page: Tab }
-  | { page: 'log' | 'plates' | 'exercises' }
+  | { page: 'log' | 'plates' | 'exercises' | 'supplements' }
   | { page: 'up' | 'summary' | 'workout' | 'new-workout' | 'exercise' | 'past'; id: string }
   /** Progress of one exercise. Without an id, it opens the first one. */
   | { page: 'progress'; id: string }
@@ -39,7 +39,7 @@ export function readRoute(hash: string): Route {
   if (page === 'progress' && rest[0]) return { page, id: rest[0] }
   const tab = TABS.find((name) => name === page)
   if (tab) return { page: tab }
-  if (page === 'log' || page === 'plates' || page === 'exercises') return { page }
+  if (page === 'log' || page === 'plates' || page === 'exercises' || page === 'supplements') return { page }
   const id = rest[0]
   if (id && (page === 'up' || page === 'summary' || page === 'workout' || page === 'new-workout' || page === 'exercise' || page === 'past')) return { page, id }
   if (id && page === 'add-past' && /^\d{4}-\d{2}-\d{2}$/.test(rest[1] ?? '')) return { page, id, day: rest[1]! }

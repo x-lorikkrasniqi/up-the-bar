@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { deleteWorkout, newId, saveWorkout } from '../../db/actions'
 import { inOrder, newItem, viewItem, workoutRows } from '../../logic/session'
-import { count, weightText } from '../../logic/text'
+import { kindOf, loadText, minutesText, setsText, type Kind } from '../../logic/timed'
+import { clock } from '../../logic/dates'
 import type { Data, Exercise, WorkoutExercise } from '../../logic/types'
 import { go, goInstead } from '../nav'
 import { Ask } from '../parts/Ask'
@@ -97,7 +98,7 @@ export function EditWorkout({ data, id, isNew = false }: { data: Data; id: strin
                   <>
                     <button type="button" onClick={() => setOpen(line.row.id)}>
                       <b>{line.exercise.name}</b>
-                      <span>{setsText(line)}{next && `, next: ${next.replace('B', 'b')}`}</span>
+                      <span>{lineText(line)}{next && `, next: ${next.replace('B', 'b')}`}</span>
                     </button>
                     <button type="button" aria-label={`Remove ${line.exercise.name}`}
                       onClick={() => change({ rows: draft.rows.filter((one) => one.id !== line.row.id) })}>
@@ -130,14 +131,14 @@ export function EditWorkout({ data, id, isNew = false }: { data: Data; id: strin
         <Sheet label={opened.exercise.name} onClose={() => setOpen(null)}>
           <h2>{opened.exercise.name}</h2>
           <p className="sheet-note">Only in {name || workout?.name || 'this workout'}</p>
-          <div className="between workout-sets">
+          {kindOf(opened.exercise.equipment) !== 'cardio' && <div className="between workout-sets">
             <span>Sets</span>
             <Stepper big name="sets" value={String(opened.row.sets)} canLess={opened.row.sets > 1} canMore={opened.row.sets < 10}
               onLess={() => changeRow(opened.row.id, { sets: opened.row.sets - 1 })}
               onMore={() => changeRow(opened.row.id, { sets: opened.row.sets + 1 })} />
-          </div>
-          <p className="card-title">Reps</p>
-          <RangeSteppers big low={opened.low} high={opened.high} onChange={(range) => changeRow(opened.row.id, range)} />
+          </div>}
+          <p className="card-title">{{ lift: 'Reps', hold: 'Seconds', cardio: 'Minutes' }[kindOf(opened.exercise.equipment)]}</p>
+          <RangeSteppers big kind={kindOf(opened.exercise.equipment)} low={opened.low} high={opened.high} onChange={(range) => changeRow(opened.row.id, range)} />
           <Versions data={data} id={id} name={name || 'This workout'} line={opened} />
           <Button className="workout-done" onClick={() => setOpen(null)}>Done</Button>
         </Sheet>
@@ -156,12 +157,15 @@ export function EditWorkout({ data, id, isNew = false }: { data: Data; id: strin
   )
 }
 
-const setsText = ({ row, low, high }: Line) => `${count(row.sets, 'set')} of ${low}–${high}`
+const lineText = ({ row, exercise, low, high }: Line) => setsText(row.sets, low, high, exercise.equipment)
 
 /** Empty when this exercise was never done in this workout. */
 function nextWeight(data: Data, workoutId: string, { row, exercise, low, high }: Line): string {
   const view = viewItem(data, newItem(data, exercise, workoutId, row.sets, { low, high }), workoutId)
-  return view.last ? weightText(view.weight, view.unit, exercise.equipment) : ''
+  if (!view.last) return ''
+  if (view.kind === 'lift') return loadText(view.weight, view.unit, view.gear)
+  const goal = view.rows[0]!.goal
+  return view.kind === 'cardio' ? minutesText(goal) : clock(goal)
 }
 
 /** The same exercise in every workout that has it, for example heavy and light. */
@@ -177,7 +181,7 @@ function Versions({ data, id, name, line }: { data: Data; id: string; name: stri
         <div key={version.workout.id}>
           <span>
             <b>{version.workout.name}</b>
-            <span>{setsText(version.line)}</span>
+            <span>{lineText(version.line)}</span>
           </span>
           <strong>{nextWeight(data, version.workout.id, version.line)}</strong>
         </div>
@@ -186,19 +190,24 @@ function Versions({ data, id, name, line }: { data: Data; id: string; name: stri
   )
 }
 
-export function RangeSteppers({ low, high, big, onChange }: {
+/** Seconds and minutes go in steps of 5. */
+export function RangeSteppers({ low, high, big, kind, onChange }: {
+  kind: Kind
   low: number
   high: number
   big?: boolean
   onChange: (range: { low: number; high: number }) => void
 }) {
+  const step = kind === 'lift' ? 1 : 5
+  const most = { lift: 50, hold: 600, cardio: 300 }[kind]
+  const unit = { lift: 'reps', hold: 'seconds', cardio: 'minutes' }[kind]
   return (
     <div className="between range">
-      <Stepper big={big} name="fewest reps" value={String(low)} canLess={low > 1} canMore={low < high - 1}
-        onLess={() => onChange({ low: low - 1, high })} onMore={() => onChange({ low: low + 1, high })} />
+      <Stepper big={big} name={`fewest ${unit}`} value={String(low)} canLess={low > step} canMore={low < high - step}
+        onLess={() => onChange({ low: low - step, high })} onMore={() => onChange({ low: low + step, high })} />
       <span className="range-to">to</span>
-      <Stepper big={big} name="most reps" value={String(high)} canLess={high > low + 1} canMore={high < 50}
-        onLess={() => onChange({ low, high: high - 1 })} onMore={() => onChange({ low, high: high + 1 })} />
+      <Stepper big={big} name={`most ${unit}`} value={String(high)} canLess={high > low + step} canMore={high < most}
+        onLess={() => onChange({ low, high: high - step })} onMore={() => onChange({ low, high: high + step })} />
     </div>
   )
 }

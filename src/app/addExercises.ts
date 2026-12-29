@@ -1,8 +1,12 @@
 import { addToSession, ensureExercises, newId, startEmptyWorkout, swapExercise } from '../db/actions'
+import { LIBRARY } from '../logic/library'
 import type { Route, Target } from '../logic/routes'
 import { workoutRows } from '../logic/session'
 import type { Data } from '../logic/types'
 import { getDraft, keepDraft } from './workoutDraft'
+
+const isCardio = (data: Data, id: string) =>
+  (data.exercises.find((one) => one.id === id) ?? LIBRARY.find(({ exercise }) => exercise.id === id)?.exercise)?.equipment === 'cardio'
 
 /** Puts the picked exercises where they belong and says which page comes next. */
 export async function addExercises(target: Target, ids: string[], data: Data): Promise<Route> {
@@ -19,7 +23,7 @@ export async function addExercises(target: Target, ids: string[], data: Data): P
       rows: workoutRows(data, workoutId),
     }
     const fresh = ids.map((exerciseId, i) => ({
-      id: newId(), workoutId, exerciseId, order: old.rows.length + i, sets: 3, low: null, high: null,
+      id: newId(), workoutId, exerciseId, order: old.rows.length + i, sets: isCardio(data, exerciseId) ? 1 : 3, low: null, high: null,
     }))
     keepDraft({ ...old, rows: [...old.rows, ...fresh] })
     return workoutPage(data, workoutId)

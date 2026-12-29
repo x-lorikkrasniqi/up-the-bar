@@ -431,3 +431,20 @@
 .today-back .button + .button {
   margin-top: 8px;
 }
+
+.next-timed {
+  flex: none;
+  text-align: right;
+}
+
+.next-timed b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.next-timed span {
+  font-size: 14px;
+  color: var(--muted-on-panel);
+}

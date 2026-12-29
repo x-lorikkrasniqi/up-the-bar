@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { deleteExercise, newId, saveExercise } from '../../db/actions'
 import { clock } from '../../logic/dates'
-import { BAR, STEPS } from '../../logic/library'
+import { BAR, cardioStep, LEVEL_STEPS, SPEED_STEPS, STEPS } from '../../logic/library'
 import { WEIGHT } from '../../logic/pad'
 import type { Target } from '../../logic/routes'
-import type { Data, Equipment, Exercise } from '../../logic/types'
+import { count } from '../../logic/text'
+import { kindOf, speedUnit, type Kind } from '../../logic/timed'
+import type { Data, Effort, Equipment, Exercise, Unit } from '../../logic/types'
 import { addExercises } from '../addExercises'
 import { go, goInstead } from '../nav'
 import { Ask } from '../parts/Ask'
@@ -16,19 +18,43 @@ import { Stepper } from '../parts/Stepper'
 import { RangeSteppers } from './EditWorkout'
 import './Edit.css'
 
-// Cardio and timed holds come in step 4.
 const EQUIPMENT: { value: Equipment; name: string }[] = [
   { value: 'barbell', name: 'Barbell' },
   { value: 'dumbbell', name: 'Dumbbell' },
   { value: 'machine', name: 'Machine' },
   { value: 'bodyweight', name: 'Bodyweight' },
+  { value: 'cardio', name: 'Cardio' },
+  { value: 'hold', name: 'Timed hold' },
 ]
+
+const EFFORTS: { value: Effort; name: string }[] = [
+  { value: 'speed', name: 'Speed' },
+  { value: 'level', name: 'Level' },
+  { value: 'none', name: 'Neither' },
+]
+
+const EFFORT_NOTES: Record<Effort, string> = {
+  speed: 'You log minutes, speed and distance.',
+  level: 'You log minutes, level and distance.',
+  none: 'You log only minutes.',
+}
+
+/** A sensible start when the kind of exercise changes. */
+const STARTS: Record<Kind, Partial<Exercise>> = {
+  lift: { low: 8, high: 12, step: { kg: 2.5, lb: 5 } },
+  hold: { low: 30, high: 60, step: { kg: 2.5, lb: 5 } },
+  cardio: { low: 20, high: 30, step: cardioStep('speed') },
+}
+
+const RANGES: Record<Kind, string> = { lift: 'Reps', hold: 'Seconds', cardio: 'Minutes' }
 
 const NOTES: Record<Equipment, string> = {
   barbell: 'Bar weight',
   dumbbell: 'Enter the weight of one dumbbell.',
   machine: 'Enter the number on the stack.',
   bodyweight: 'Enter only the weight you add.',
+  cardio: '',
+  hold: 'A timer runs while you hold.',
 }
 
 const makeNew = (): Exercise => ({
@@ -44,14 +70,27 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
   const { unit, rest: normalRest } = data.settings
   const change = (next: Partial<Exercise>) => setDraft({ ...draft, ...next })
 
+  const kind = kindOf(draft.equipment)
+  const effort = draft.effort ?? 'none'
+  // Reps can never become seconds, so an exercise with saved workouts stays what it is.
+  const used = saved !== undefined && data.sessions.some((one) => one.items.some((item) => item.exerciseId === saved.id))
+  const pickEquipment = (equipment: Equipment) => {
+    const next = kindOf(equipment)
+    if (used && next !== kind) return
+    setDraft({ ...draft, equipment, ...(next !== kind && STARTS[next]), effort: next === 'cardio' ? effortOf(draft) : undefined })
+  }
+
   const step = draft.step[unit]
   const setStep = (value: number) => change({ step: { ...draft.step, [unit]: value } })
-  const custom = !STEPS[unit].includes(step)
+  const steps = kind !== 'cardio' ? STEPS[unit] : effort === 'level' ? LEVEL_STEPS : SPEED_STEPS
+  const custom = !steps.includes(step)
   const bar = draft.bar[unit]
   const rest = draft.rest ?? normalRest
   const name = draft.name.trim()
   const title = target ? 'New exercise' : 'Edit exercise'
-  const stepTitle = `Weight to add (${unit})`
+  const stepTitle =
+    kind !== 'cardio' ? `Weight to add (${unit})` : effort === 'level' ? 'Levels to add' : `Speed to add (${speedUnit(unit)})`
+  const rule = ruleText(draft, step, unit)
 
   const save = async () => {
     // The same as the normal rest means: follow the normal rest.
@@ -72,10 +111,16 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
         </div>
         <section className="card">
           <p className="card-title">Equipment</p>
-          <Choices label="Equipment" columns={2} options={EQUIPMENT} value={draft.equipment}
-            onPick={(equipment) => change({ equipment })} />
+          <Choices label="Equipment" columns={3} options={used ? EQUIPMENT.filter((one) => kindOf(one.value) === kind) : EQUIPMENT}
+            value={draft.equipment} onPick={pickEquipment} />
+          {kind === 'cardio' && !used && (
+            <div className="edit-effort">
+              <Choices label="What makes it harder" columns={3} options={EFFORTS} value={effort}
+                onPick={(value) => change({ effort: value, step: cardioStep(value) })} />
+            </div>
+          )}
           <div className="between edit-gear">
-            <span>{NOTES[draft.equipment]}{draft.equipment === 'barbell' && ` (${unit})`}</span>
+            <span>{kind === 'cardio' ? EFFORT_NOTES[effort] : NOTES[draft.equipment]}{draft.equipment === 'barbell' && ` (${unit})`}</span>
             {draft.equipment === 'barbell' && (
               <Stepper name="bar weight" value={String(bar)} canLess={bar > 5} canMore={bar < (unit === 'kg' ? 30 : 65)}
                 onLess={() => change({ bar: { ...draft.bar, [unit]: bar - 5 } })}
@@ -84,13 +129,13 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
           </div>
         </section>
         <section className="card">
-          <p className="card-title">Reps</p>
-          <RangeSteppers low={draft.low} high={draft.high} onChange={change} />
+          <p className="card-title">{RANGES[kind]}</p>
+          <RangeSteppers kind={kind} low={draft.low} high={draft.high} onChange={change} />
         </section>
-        <section className="card">
+        {!(kind === 'cardio' && effort === 'none') && (<section className="card">
           <p className="card-title">{stepTitle}</p>
           <div className="choices" role="group" aria-label={stepTitle} style={{ '--columns': 5 }}>
-            {STEPS[unit].map((value) => (
+            {steps.map((value) => (
               <button key={value} type="button" className="choice edit-step" aria-pressed={value === step}
                 onClick={() => setStep(value)}>
                 {value}
@@ -101,11 +146,11 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
               {custom ? step : 'Other'}
             </button>
           </div>
-        </section>
+        </section>)}
         <p className="edit-rule">
-          When every set reaches {draft.high} reps, add {step} {unit} and start again at {draft.low}.
+          {rule}
         </p>
-        <section className="card">
+        {kind !== 'cardio' && (<section className="card">
           <div className="between">
             <span className="edit-name">Rest after a set</span>
             <Stepper name="rest time" value={clock(rest)} canLess={rest > 15} canMore={rest < 900}
@@ -116,7 +161,7 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
               ? 'Same as your normal rest in Settings.'
               : `Only for this exercise. Your normal rest is ${clock(normalRest)}.`}
           </p>
-        </section>
+        </section>)}
         <section className="card">
           <label className="field-label" htmlFor="exercise-note">Note</label>
           <input id="exercise-note" className="field field-note" value={draft.note} maxLength={200}
@@ -147,4 +192,17 @@ export function EditExercise({ data, id, target }: { data: Data; id?: string; ta
       )}
     </main>
   )
+}
+
+const effortOf = (one: Exercise): Effort => one.effort ?? 'speed'
+
+/** When it gets harder, in one sentence. */
+function ruleText({ equipment, effort, low, high }: Exercise, step: number, unit: Unit): string {
+  const kind = kindOf(equipment)
+  if (kind !== 'cardio') {
+    return `When every set reaches ${high} ${kind === 'hold' ? 'seconds' : 'reps'}, add ${step} ${unit} and start again at ${low}.`
+  }
+  if (effort === 'speed') return `When you reach ${high} minutes, go ${step} ${speedUnit(unit)} faster and start again at ${low}.`
+  if (effort === 'level') return `When you reach ${high} minutes, go up ${count(step, 'level')} and start again at ${low}.`
+  return `Your goal goes up to ${high} minutes and stays there.`
 }

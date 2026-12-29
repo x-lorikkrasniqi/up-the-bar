@@ -218,3 +218,8 @@
   font-size: 17px;
   color: var(--muted-on-panel);
 }
+
+/* Four records still fit above the bar. */
+.progress .progress-many div {
+  padding-block: 3px;
+}

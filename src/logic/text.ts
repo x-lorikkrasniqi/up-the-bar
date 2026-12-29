@@ -11,7 +11,7 @@ export function inSentence(name: string): string {
 
 /** "60 kg", or "Bodyweight" and "+5 kg" for bodyweight exercises. */
 export function weightText(weight: number, unit: Unit, equipment: Gear['equipment']): string {
-  if (equipment !== 'bodyweight') return `${weight} ${unit}`
+  if (equipment !== 'bodyweight' && equipment !== 'hold') return `${weight} ${unit}`
   return weight > 0 ? `+${weight} ${unit}` : 'Bodyweight'
 }
 

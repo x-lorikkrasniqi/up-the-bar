@@ -1,0 +1,58 @@
+.supplements {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.supplements > * {
+  flex: none;
+}
+
+.supplements .field {
+  height: 58px;
+  font-size: 20px;
+  /* iPhones center the time and make the field narrower. */
+  min-width: 100%;
+  text-align: left;
+  appearance: none;
+}
+
+.supplements p {
+  color: var(--muted-on-panel);
+}
+
+.supplements-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.supplements-all .choice {
+  padding: 0 14px;
+}
+
+.supplements-all .choice[aria-pressed='false'] {
+  background: var(--panel);
+}
+
+.supplements-foot {
+  flex: none;
+  padding: 16px 20px max(30px, var(--safe-bottom));
+}
+
+.supplements-foot p {
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.supplements-foot div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.supplements-remove {
+  color: var(--danger);
+}

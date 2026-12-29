@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { addPastWorkout, deleteSession, newId, savePastSets } from '../../db/actions'
-import { fullDate, noonOf } from '../../logic/dates'
+import { clock, fullDate, noonOf } from '../../logic/dates'
 import { easyOn } from '../../logic/easy'
 import { weightIn } from '../../logic/goals'
 import { forgottenWorkout, summaryOf, type PastSet } from '../../logic/session'
+import { DISTANCE } from '../../logic/pad'
 import { count } from '../../logic/text'
+import { distanceUnit, kindOf, secondsRange, speedUnit } from '../../logic/timed'
 import type { Data, Exercise, Item } from '../../logic/types'
-import { show } from '../../logic/units'
-import { gearOf, minusWeight, plusWeight, startWeight } from '../../logic/weights'
+import { convertDistance } from '../../logic/units'
+import { gearOf, minusWeight, plusWeight, showLoad, startWeight } from '../../logic/weights'
 import { goInstead } from '../nav'
 import { Ask } from '../parts/Ask'
 import { Button } from '../parts/Button'
+import { NumberPad } from '../parts/NumberPad'
 import { PageHead } from '../parts/PageHead'
 import { Stepper } from '../parts/Stepper'
 import './PastWorkout.css'
@@ -30,7 +33,7 @@ export function PastWorkout({ data, id }: { data: Data; id: string }) {
     sets: data.sets
       .filter((set) => set.itemId === item.id)
       .sort((a, b) => a.index - b.index)
-      .map((set): PastSet => ({ key: set.id, weight: set.weight, unit: set.unit, reps: set.reps, at: set.at })),
+      .map((set): PastSet => ({ key: set.id, weight: set.weight, unit: set.unit, reps: set.reps, distance: set.distance, at: set.at })),
   }))
   // A workout that was added later has no time.
   const minutes = session.finishedAt! > session.startedAt ? `, ${count(summaryOf(data, session).minutes, 'minute')}` : ''
@@ -105,7 +108,14 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
   const change = (next: Partial<PastSet>) =>
     changePart(open.part, sets[open.part]!.map((set, i) => (i === open.set ? { ...set, ...next } : set)))
   // A set keeps the unit it was logged in until its weight is changed.
-  const setWeight = (weight: number) => change({ weight, unit })
+  const setWeight = (weight: number) =>
+    change({ weight, unit, ...(current?.distance && { distance: convertDistance(current.distance, current.unit, unit) }) })
+  const [typing, setTyping] = useState(false)
+  const kind = kindOf(part.exercise.equipment)
+  // Minutes go up by one, seconds by five.
+  const step = { lift: 1, hold: 5, cardio: 60 }[kind]
+  const most = { lift: 99, hold: 3600, cardio: 36_000 }[kind]
+  const far = current?.distance && Math.round(convertDistance(current.distance, current.unit, unit) * 100) / 100
 
   const add = (index: number) => {
     const old = sets[index]!
@@ -114,7 +124,7 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
       key: newId(),
       weight: like?.weight ?? startWeight(gearOf(start[index]!.exercise, settings), unit),
       unit: like?.unit ?? unit,
-      reps: like?.reps ?? start[index]!.exercise.low,
+      reps: like?.reps ?? secondsRange(start[index]!.exercise, start[index]!.exercise.equipment).low,
     }
     changePart(index, [...old, fresh])
     setOpen({ part: index, set: old.length })
@@ -125,8 +135,9 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
   }
 
   const weight = current ? weightIn(current, unit, gear) : 0
-  const shown = current ? show(current.weight, current.unit, unit) : 0
+  const shown = current ? showLoad(current.weight, current.unit, unit, gear) : 0
   const minus = minusWeight(weight, gear)
+  const loadName = kind !== 'cardio' ? `Weight (${unit})` : gear.effort === 'level' ? 'Level' : `Speed (${speedUnit(unit)})`
 
   return (
     <main className="page">
@@ -142,7 +153,7 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
             <h2>{exercise.name}</h2>
             <div className="past-sets">
               {sets[i]!.map((set, j) => {
-                const text = setText(show(set.weight, set.unit, unit), set.reps, exercise)
+                const text = setText(showLoad(set.weight, set.unit, unit, gearOf(exercise, settings)), set.reps, exercise)
                 return (
                   <button key={set.key} type="button" className={text.length > 9 ? 'past-long' : ''}
                     aria-pressed={i === open.part && j === open.set} aria-label={`Set ${j + 1}, ${text}`}
@@ -151,7 +162,9 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
                   </button>
                 )
               })}
-              <button type="button" className="past-add" aria-label={`Add a set of ${exercise.name}`} onClick={() => add(i)}>+</button>
+              {!(exercise.equipment === 'cardio' && sets[i]!.length > 0) && (
+                <button type="button" className="past-add" aria-label={`Add a set of ${exercise.name}`} onClick={() => add(i)}>+</button>
+              )}
             </div>
           </section>
         ))}
@@ -160,19 +173,26 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
         {current && (
           <>
             <div className="between past-title">
-              <b>{part.exercise.name}, set {open.set + 1}</b>
-              <button type="button" className="danger-link" onClick={drop}>Delete set</button>
+              <b>{part.exercise.name}{kind !== 'cardio' && `, set ${open.set + 1}`}</b>
+              <button type="button" className="danger-link" onClick={drop}>{kind === 'cardio' ? 'Delete' : 'Delete set'}</button>
             </div>
-            <div className="between past-line">
-              <span>Weight ({unit})</span>
-              <Stepper big name="weight" value={String(shown)} canLess={minus < weight}
+            {gear.effort !== 'none' && <div className="between past-line">
+              <span>{loadName}</span>
+              <Stepper big name={loadName.toLowerCase()} value={String(shown)} canLess={minus < weight}
                 onLess={() => setWeight(minus)} onMore={() => setWeight(plusWeight(weight, gear))} />
-            </div>
+            </div>}
             <div className="between past-line">
-              <span>Reps</span>
-              <Stepper big name="reps" value={String(current.reps)} canLess={current.reps > 1} canMore={current.reps < 99}
-                onLess={() => change({ reps: current.reps - 1 })} onMore={() => change({ reps: current.reps + 1 })} />
+              <span>{kind === 'lift' ? 'Reps' : 'Time'}</span>
+              <Stepper big name={kind === 'lift' ? 'reps' : 'time'} value={kind === 'lift' ? String(current.reps) : clock(current.reps)}
+                canLess={current.reps > step} canMore={current.reps + step <= most}
+                onLess={() => change({ reps: current.reps - step })} onMore={() => change({ reps: current.reps + step })} />
             </div>
+            {kind === 'cardio' && gear.effort !== 'none' && (
+              <button type="button" className="between past-line past-distance" onClick={() => setTyping(true)}>
+                <span>Distance (optional)</span>
+                <b>{far ? `${far} ${distanceUnit(unit)}` : 'Add'}</b>
+              </button>
+            )}
           </>
         )}
         <Button disabled={sets.every((list) => list.length === 0)} onClick={async () => {
@@ -182,9 +202,20 @@ function EditSets({ data, title, info, start, saveText, onSave, onDelete }: {
           {saveText}
         </Button>
       </div>
+      {typing && current && (
+        <NumberPad title="Distance" unit={distanceUnit(unit)} doneText="Use this distance" rules={DISTANCE} start={far || undefined}
+          onClose={() => setTyping(false)}
+          onDone={(value) => {
+            setTyping(false)
+            change({ distance: value > 0 ? convertDistance(value, unit, current.unit) : undefined })
+          }} />
+      )}
     </main>
   )
 }
 
-const setText = (weight: number, reps: number, exercise: Exercise) =>
-  exercise.equipment === 'bodyweight' && weight === 0 ? count(reps, 'rep') : `${weight} × ${reps}`
+function setText(weight: number, reps: number, exercise: Exercise): string {
+  if (exercise.equipment === 'cardio') return clock(reps)
+  if (exercise.equipment === 'hold') return weight === 0 ? clock(reps) : `${weight} × ${clock(reps)}`
+  return exercise.equipment === 'bodyweight' && weight === 0 ? count(reps, 'rep') : `${weight} × ${reps}`
+}

@@ -1,12 +1,17 @@
-import { shortDate, withYear } from '../../logic/dates'
+import { setTaken } from '../../db/actions'
+import { clock, shortDate, withYear } from '../../logic/dates'
 import { backupAge, drawChart, gainText, mainProgress, newestRecord, valueText } from '../../logic/progress'
 import { link } from '../../logic/routes'
 import type { Home } from '../../logic/schedule'
 import { workoutRows } from '../../logic/session'
+import { inTimeOrder, isTaken } from '../../logic/supplements'
+import { kindOf } from '../../logic/timed'
 import type { Data } from '../../logic/types'
 import { show } from '../../logic/units'
+import { Icon } from '../parts/Icon'
 import './Tiles.css'
 
+const NAMES = { max: ' max (est.)', reps: ', most reps', hold: ', longest hold', cardio: ', longest time' }
 const LINE = { left: 4, right: 144.4, top: 6.4, bottom: 45.1 }
 
 /** The exercises of the workout that Home is about. */
@@ -16,11 +21,13 @@ function exercisesOn(data: Data, home: Home): string[] {
   return workout ? workoutRows(data, workout.id).map((row) => row.exerciseId) : []
 }
 
-/** Small boxes at the end of Home. They start after the first finished workout. */
+/** Small boxes at the end of Home. Progress and backup start after the first finished workout. */
 export function Tiles({ data, today, home }: { data: Data; today: string; home: Home }) {
-  if (!data.sessions.some((session) => session.finishedAt !== null)) return null
+  const trained = data.sessions.some((session) => session.finishedAt !== null)
+  if (!trained && data.supplements.length === 0) return null
   const progress = mainProgress(data, exercisesOn(data, home))
   const record = newestRecord(data)
+  const isTimed = record && kindOf(record.exercise.equipment) !== 'lift'
   const backup = backupAge(data, today)
   const { unit } = data.settings
   const chart = progress && drawChart(progress.points, [], LINE)
@@ -29,7 +36,7 @@ export function Tiles({ data, today, home }: { data: Data; today: string; home: 
     <section className="tiles" aria-label="Progress and backup">
       {progress && chart && last && (
         <a className="tile" href={link({ page: 'progress', id: progress.exercise.id })}>
-          <span>{progress.exercise.name}{progress.by === 'max' ? ' max (est.)' : ', most reps'}</span>
+          <span>{progress.exercise.name}{NAMES[progress.by]}</span>
           <svg viewBox="0 0 150 52" aria-hidden="true">
             <path d={chart.line} />
             <circle cx={chart.end.x} cy={chart.end.y} r="4.5" />
@@ -42,8 +49,8 @@ export function Tiles({ data, today, home }: { data: Data; today: string; home: 
         <a className="tile" href={link({ page: 'progress', id: record.exercise.id })}>
           <span>Newest record</span>
           <span className="tile-record">
-            {record.set.weight > 0 ? show(record.set.weight, record.set.unit, unit) : record.set.reps}
-            <small>{record.set.weight > 0 ? unit : 'reps'}</small>
+            {isTimed ? clock(record.set.reps) : record.set.weight > 0 ? show(record.set.weight, record.set.unit, unit) : record.set.reps}
+            {!isTimed && <small>{record.set.weight > 0 ? unit : 'reps'}</small>}
           </span>
           <b>{record.exercise.name}</b>
           <span>
@@ -51,10 +58,24 @@ export function Tiles({ data, today, home }: { data: Data; today: string; home: 
           </span>
         </a>
       )}
-      <a className={backup.old ? 'tile tile-old' : 'tile'} href={link({ page: 'settings' })}>
-        <span>{backup.label}</span>
-        <b className="tile-backup">{backup.value}</b>
-      </a>
+      {inTimeOrder(data.supplements).map(({ id, name, time }) => {
+        const taken = isTaken(data, id, today)
+        return (
+          <button key={id} type="button" className="tile tile-tick" aria-pressed={taken} onClick={() => void setTaken(id, today, !taken)}>
+            <span>
+              <span>{taken ? 'Done today' : `Daily, ${time}`}</span>
+              <b>{name}</b>
+            </span>
+            <span className="tick">{taken && <Icon name="tick" size={20} />}</span>
+          </button>
+        )
+      })}
+      {trained && (
+        <a className={backup.old ? 'tile tile-old' : 'tile'} href={link({ page: 'settings' })}>
+          <span>{backup.label}</span>
+          <b className="tile-backup">{backup.value}</b>
+        </a>
+      )}
     </section>
   )
 }
