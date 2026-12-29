@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { startWorkout } from '../../db/actions'
 import { dayMonth, shortDate, withYear } from '../../logic/dates'
 import {
-  drawChart, easyBetween, gainText, loggedExercises, progressOf, ticksFor, valueText, type Progress,
+  drawChart, easyBetween, gainText, loggedExercises, PROGRESS_TITLES, progressOf, ticksFor, valueText, type Progress,
 } from '../../logic/progress'
 import { homeToday } from '../../logic/schedule'
 import { count } from '../../logic/text'
@@ -32,11 +32,11 @@ export function ProgressPage({ data, id, update }: { data: Data; id?: string; up
         <Icon name="down" />
       </button>
       <div className="progress">
-        <h2>{by === 'max' ? 'Estimated one-rep max' : 'Most reps in one set'}</h2>
+        <h2>{PROGRESS_TITLES[by]}</h2>
         <p>{gainText(progress, today) ?? 'After two workouts, you’ll see a line.'}</p>
         <Chart progress={progress} weeks={data.easyWeeks} today={today} />
         <h2 className="progress-records">Records</h2>
-        <dl>
+        <dl className={records.length > 3 ? 'progress-many' : ''}>
           {records.map((record) => (
             <div key={record.name}>
               <dt>{record.name}<span>{withYear(shortDate(record.day), record.day, today)}</span></dt>

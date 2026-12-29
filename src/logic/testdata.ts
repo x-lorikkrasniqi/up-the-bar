@@ -33,6 +33,8 @@ export function plan(): Data {
     sessions: [],
     sets: [],
     easyWeeks: [],
+    supplements: [],
+    supplementTicks: [],
   }
 }
 

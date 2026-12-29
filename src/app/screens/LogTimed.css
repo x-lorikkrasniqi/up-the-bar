@@ -1,0 +1,351 @@
+/* Speed, level or weight, with - and + */
+
+.load-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.load-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.load-row b {
+  display: block;
+  font-weight: 700;
+}
+
+.load-row span span {
+  font-size: 14px;
+  color: var(--muted-on-panel);
+}
+
+.load-row button {
+  flex: none;
+  width: 64px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--background);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.load-row button[aria-disabled='true'] {
+  color: var(--last-time);
+}
+
+.load-row output {
+  min-width: 74px;
+  text-align: center;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+/* Cardio */
+
+.cardio {
+  padding: 8px 20px 12px;
+}
+
+/* 116 px for 14:44 on a 390 px phone, smaller for 100:00. */
+.cardio-clock {
+  font-size: min(116px, 29.7vw, calc(min(100vw, var(--column)) * 1.48 / var(--letters)), 17dvh);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.cardio-bar {
+  position: relative;
+  height: 34px;
+  margin-top: 18px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.cardio-bar div {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--mint);
+}
+
+.log-easy .cardio-bar div {
+  background: var(--easy);
+}
+
+.cardio-bar i {
+  position: absolute;
+  inset-block: -6px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--muted-on-panel);
+}
+
+.cardio-bar .cardio-goal {
+  background: var(--text);
+}
+
+.cardio-numbers {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cardio-numbers span {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cardio-numbers b {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.cardio-numbers .cardio-goal-number {
+  color: var(--mint);
+}
+
+.log-easy .cardio-numbers .cardio-goal-number {
+  color: var(--easy);
+}
+
+.cardio-distance {
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.cardio-add {
+  color: var(--mint);
+}
+
+.cardio-pair {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+}
+
+.cardio-pair .button-light {
+  font-size: 18px;
+}
+
+.cardio-type {
+  height: 44px;
+  margin-bottom: -8px;
+  font-weight: 700;
+}
+
+/* Holds */
+
+.hold-sets .sets-head,
+.hold-sets .set {
+  grid-template-columns: 44px minmax(0, 1fr) 122px;
+}
+
+.hold-sets .set {
+  height: 60px;
+}
+
+.hold-bars {
+  position: relative;
+}
+
+.hold-bars > span {
+  display: block;
+}
+
+.hold-bars .set-now {
+  margin-top: 3px;
+}
+
+.hold-bars > span > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.hold-bars .set-last > span {
+  background: var(--last-time);
+}
+
+.hold-bars .set-now > span {
+  background: var(--mint);
+}
+
+.log-easy .hold-bars .set-now > span {
+  background: var(--easy);
+}
+
+.hold-bars i {
+  position: absolute;
+  inset-block: 9px -2px;
+  width: 3px;
+  margin-left: -3px;
+  background: var(--muted);
+}
+
+.set[aria-current] .hold-bars i {
+  background: var(--mint);
+}
+
+.log-easy .set[aria-current] .hold-bars i {
+  background: var(--easy);
+}
+
+.hold-sets .set-before {
+  font-size: 17px;
+}
+
+.hold-sets .set-today {
+  font-size: 23px;
+}
+
+.hold-record {
+  margin: 14px 20px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hold-record b {
+  display: block;
+  font-weight: 700;
+}
+
+.hold-record span span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hold-record strong {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 112%;
+}
+
+.hold-prompt {
+  font-weight: 600;
+}
+
+.button.hold-start {
+  height: 96px;
+  font-size: 28px;
+}
+
+/* While holding, the whole screen is one button. */
+
+.holding {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--background);
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+}
+
+.holding:focus-visible {
+  outline-offset: -3px;
+}
+
+.holding-record {
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.holding-level {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--line);
+}
+
+.holding-inside {
+  position: absolute;
+  inset: 0;
+  padding: max(20px, calc(var(--safe-top) + 12px)) 20px max(34px, var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.holding-words {
+  min-height: 2.3em;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.holding-clock {
+  flex: 1;
+  min-height: 0;
+  margin-left: -6px;
+  display: flex;
+  align-items: center;
+  font-size: min(270px, 38dvh, calc(min(100vw, var(--column)) * 1.38 / var(--digits)));
+  line-height: 0.85;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+}
+
+.holding-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.holding-numbers small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.holding-tap {
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+@media (max-height: 700px) {
+  .hold-sets .set {
+    height: 48px;
+  }
+
+  .button.hold-start {
+    height: 72px;
+  }
+
+  .hold-record {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+
+  .load-row button {
+    height: 48px;
+  }
+
+  .cardio-bar {
+    height: 24px;
+    margin-top: 10px;
+  }
+
+  .cardio-numbers {
+    margin-top: 10px;
+  }
+
+  .cardio-distance {
+    height: 46px;
+  }
+}

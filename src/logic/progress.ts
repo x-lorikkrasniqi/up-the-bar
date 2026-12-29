@@ -1,10 +1,12 @@
-import { dayMonth, daysBetween, withYear } from './dates'
+import { clock, dayMonth, daysBetween, withYear } from './dates'
 import { estimatedMax } from './records'
 import { recordsOf, workoutRows } from './session'
 import { trainable } from './schedule'
 import { count, weightText } from './text'
+import { amountsText, distanceUnit, kindOf, loadText } from './timed'
 import type { Data, EasyWeek, Exercise, SetRow, Unit } from './types'
-import { convert, show, toKg } from './units'
+import { convert, convertDistance, show, toKg } from './units'
+import { gearOf, showLoad } from './weights'
 
 /** The sets of one exercise in one finished, normal workout. */
 interface Done {
@@ -55,8 +57,8 @@ export interface RecordLine {
 
 export interface Progress {
   exercise: Exercise
-  /** The estimated one-rep max, or the most reps when there is no weight. */
-  by: 'max' | 'reps'
+  /** The estimated one-rep max, the most reps when there is no weight, the longest hold or the longest cardio. */
+  by: 'max' | 'reps' | 'hold' | 'cardio'
   unit: Unit
   /** One for each day, from old to new. There is always at least one. */
   points: Point[]
@@ -71,12 +73,69 @@ function best<T>(all: T[], value: (one: T) => number): T {
 const repsIn = (sets: SetRow[]) => sets.reduce((sum, set) => sum + set.reps, 0)
 const kilosIn = (sets: SetRow[]) => sets.reduce((sum, set) => sum + toKg(set.weight, set.unit) * set.reps, 0)
 
+/** One point for each day, with the best value. */
+function pointsOf(all: Done[], top: (sets: SetRow[]) => number): Point[] {
+  const points: Point[] = []
+  for (const { day, sets } of all) {
+    const last = points.at(-1)
+    if (last?.day === day) last.value = Math.max(last.value, top(sets))
+    else points.push({ day, value: top(sets) })
+  }
+  return points
+}
+
+/** The longest hold or cardio of an exercise. With easy workouts left out, like all records. */
+export function longestTime(data: Data, exerciseId: string): { seconds: number; day: string } | undefined {
+  const easy = new Set(data.sessions.filter((one) => one.easy).map((one) => one.id))
+  const sets = data.sets.filter((one) => one.exerciseId === exerciseId && !easy.has(one.sessionId)).sort((a, b) => a.at - b.at)
+  if (sets.length === 0) return undefined
+  const top = best(sets, (one) => one.reps)
+  return { seconds: top.reps, day: data.sessions.find((one) => one.id === top.sessionId)!.date }
+}
+
+function timedProgress(data: Data, exercise: Exercise, history: Done[]): Progress {
+  const { unit } = data.settings
+  const gear = gearOf(exercise, data.settings)
+  const cardio = exercise.equipment === 'cardio'
+  const longest = (sets: SetRow[]) => Math.max(...sets.map((set) => set.reps))
+  const all = history.flatMap(({ day, sets }) => sets.map((set) => ({ day, set })))
+  const top = best(all, (one) => one.set.reps)
+  const last = history.at(-1)!
+  const records: RecordLine[] = [
+    { name: 'Last time', day: last.day, value: amountsText(last.sets.map((set) => set.reps), exercise.equipment) },
+    { name: cardio ? 'Longest time' : 'Longest hold', day: top.day, value: clock(top.set.reps) },
+  ]
+  if (cardio) {
+    const far = all.filter(({ set }) => set.distance)
+    if (far.length > 0) {
+      const km = (one: (typeof all)[number]) => convertDistance(one.set.distance!, one.set.unit, 'kg')
+      const farthest = best(far, km)
+      const value = Math.round(convertDistance(farthest.set.distance!, farthest.set.unit, unit) * 100) / 100
+      records.push({ name: 'Longest distance', day: farthest.day, value: `${value} ${distanceUnit(unit)}` })
+    }
+    if (gear.effort !== 'none') {
+      const isSpeed = gear.effort === 'speed'
+      const fast = best(all, ({ set }) => (isSpeed ? convertDistance(set.weight, set.unit, 'kg') : set.weight))
+      const value = showLoad(fast.set.weight, fast.set.unit, unit, gear)
+      records.push({ name: isSpeed ? 'Fastest speed' : 'Highest level', day: fast.day, value: isSpeed ? loadText(value, unit, gear) : String(value) })
+    }
+  } else {
+    const session = best(history, (one) => repsIn(one.sets))
+    records.push({ name: 'Longest in one session', day: session.day, value: clock(repsIn(session.sets)) })
+  }
+  return {
+    exercise, by: cardio ? 'cardio' : 'hold', unit, records,
+    points: pointsOf(history, (sets) => (cardio ? Math.round(longest(sets) / 6) / 10 : longest(sets))),
+  }
+}
+
 /** The chart and the records of one exercise. */
 export function progressOf(data: Data, exerciseId: string): Progress | undefined {
   const history = historyOf(data).get(exerciseId)
   const exercise = data.exercises.find((one) => one.id === exerciseId)
   if (!history || !exercise) return undefined
   const { unit } = data.settings
+  if (kindOf(exercise.equipment) !== 'lift') return timedProgress(data, exercise, history)
   // Pull-ups can be done with and without extra weight. The last workout decides what to show.
   const by = history.at(-1)!.sets.some((set) => set.weight > 0) ? 'max' : 'reps'
   const used = history
@@ -88,12 +147,7 @@ export function progressOf(data: Data, exerciseId: string): Progress | undefined
     by === 'reps'
       ? Math.max(...sets.map((set) => set.reps))
       : Math.round(convert(Math.max(...sets.map(estimatedMax)), 'kg', unit) * 10) / 10
-  const points: Point[] = []
-  for (const { day, sets } of used) {
-    const last = points.at(-1)
-    if (last?.day === day) last.value = Math.max(last.value, top(sets))
-    else points.push({ day, value: top(sets) })
-  }
+  const points = pointsOf(used, top)
 
   const weight = (set: SetRow) => weightText(show(set.weight, set.unit, unit), unit, exercise.equipment)
   if (by === 'reps') {
@@ -121,9 +175,16 @@ export function progressOf(data: Data, exerciseId: string): Progress | undefined
   }
 }
 
-/** "80 kg" or "8 reps" */
-export const valueText = ({ by, unit }: Pick<Progress, 'by' | 'unit'>, value: number) =>
-  by === 'reps' ? count(value, 'rep') : `${value} ${unit}`
+/** "80 kg", "8 reps", "45 s" or "20 min" */
+export function valueText({ by, unit }: Pick<Progress, 'by' | 'unit'>, value: number): string {
+  if (by === 'reps') return count(value, 'rep')
+  return `${value} ${{ max: unit, hold: 's', cardio: 'min' }[by]}`
+}
+
+/** The title above the chart. */
+export const PROGRESS_TITLES: Record<Progress['by'], string> = {
+  max: 'Estimated one-rep max', reps: 'Most reps in one set', hold: 'Longest hold', cardio: 'Longest time',
+}
 
 /** "Up 16.7 kg since 9 November". With only one day there is nothing to compare. */
 export function gainText(progress: Progress, today: string, short = false): string | null {

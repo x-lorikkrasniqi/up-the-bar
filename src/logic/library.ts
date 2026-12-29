@@ -1,8 +1,7 @@
-import type { Equipment, Exercise, PerUnit } from './types'
+import type { Effort, Equipment, Exercise, PerUnit } from './types'
 
-type Row = [name: string, muscle: string, equipment: Equipment, low: number, high: number, step?: number]
+type Row = [name: string, muscle: string, equipment: Equipment, low: number, high: number, step?: number, effort?: Effort]
 
-// Cardio and timed holds come in step 4.
 const ROWS: Row[] = [
   ['Bench press', 'Chest', 'barbell', 8, 12],
   ['Incline bench press', 'Chest', 'barbell', 8, 12],
@@ -34,9 +33,24 @@ const ROWS: Row[] = [
   ['Hammer curl', 'Arms', 'dumbbell', 10, 15],
   ['Triceps pushdown', 'Arms', 'machine', 10, 15],
   ['Hanging leg raise', 'Core', 'bodyweight', 8, 15],
+  // Seconds
+  ['Plank', 'Core', 'hold', 30, 60],
+  ['Side plank', 'Core', 'hold', 20, 45],
+  ['Dead hang', 'Grip', 'hold', 20, 60],
+  // Minutes
+  ['Treadmill', 'Cardio', 'cardio', 20, 30, 1, 'speed'],
+  ['Running outside', 'Cardio', 'cardio', 20, 40, 1, 'speed'],
+  ['Bike', 'Cardio', 'cardio', 20, 40, 1, 'level'],
+  ['Rowing machine', 'Cardio', 'cardio', 10, 20, 1, 'level'],
+  ['Stairs', 'Cardio', 'cardio', 10, 20, 1, 'level'],
+  ['Jump rope', 'Cardio', 'cardio', 5, 15, 1, 'none'],
 ]
 
 export const STEPS: PerUnit<number[]> = { kg: [1.25, 2.5, 5, 10], lb: [2.5, 5, 10, 20] }
+export const SPEED_STEPS = [0.5, 1, 1.5, 2]
+export const LEVEL_STEPS = [1, 2, 3, 5]
+/** 1 km/h is about 0.5 mph. */
+export const cardioStep = (effort: Effort): PerUnit<number> => ({ kg: 1, lb: effort === 'speed' ? 0.5 : 1 })
 export const BAR: PerUnit<number> = { kg: 20, lb: 45 }
 
 export interface LibraryEntry {
@@ -44,14 +58,15 @@ export interface LibraryEntry {
   exercise: Exercise
 }
 
-export const LIBRARY: LibraryEntry[] = ROWS.map(([name, muscle, equipment, low, high, step = 2.5]) => ({
+export const LIBRARY: LibraryEntry[] = ROWS.map(([name, muscle, equipment, low, high, step = 2.5, effort]) => ({
   muscle,
   exercise: {
     id: name.toLowerCase().replaceAll(' ', '-'),
     name,
     equipment,
+    ...(effort && { effort }),
     bar: BAR,
-    step: { kg: step, lb: step === 5 ? 10 : 5 },
+    step: effort ? cardioStep(effort) : { kg: step, lb: step === 5 ? 10 : 5 },
     low,
     high,
     rest: null,

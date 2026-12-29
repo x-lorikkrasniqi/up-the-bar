@@ -8,6 +8,9 @@ export interface PadRules {
 }
 
 export const REPS: PadRules = { digits: 2, decimals: 0 }
+/** 22.5 minutes is 22:30. */
+export const MINUTES: PadRules = { digits: 3, decimals: 2 }
+export const DISTANCE: PadRules = { digits: 3, decimals: 2 }
 export const WEIGHT: PadRules = { digits: 4, decimals: 2 }
 
 /** The text on the pad after a key. Returns the same text when the key does not fit. */

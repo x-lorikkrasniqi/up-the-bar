@@ -20,7 +20,7 @@
   }
 
   /* The same colour as the top of the screen below it. */
-  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record) .top-strip {
+  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record, .holding-record) .top-strip {
     background-color: var(--mint);
   }
 
@@ -37,7 +37,7 @@
     background-color: var(--background);
   }
 
-  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record) .sheet .top-strip {
+  :root:has(.up, .summary:not(.summary-scrolled), .rest-go, .record, .holding-record) .sheet .top-strip {
     background-color: var(--mint-shaded);
   }
 }

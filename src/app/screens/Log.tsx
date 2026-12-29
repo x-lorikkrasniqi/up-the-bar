@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  changeItem, doItLater, finishWorkout, openItem, saveNote, saveSet, setRest, undoSet, type Undo,
+  changeItem, openItem, saveSet, undoSet, type Undo,
 } from '../../db/actions'
 import { coach, restLabel } from '../../logic/coach'
-import { clock } from '../../logic/dates'
 import { easyOn } from '../../logic/easy'
 import { firstRepShown, nextTime, repNumbers, weightIn } from '../../logic/goals'
 import { REPS, WEIGHT } from '../../logic/pad'
 import { platesPerSide } from '../../logic/plates'
-import { moveLater, nextItem, openSession, openSet, recordsOf, viewOf, type View } from '../../logic/session'
-import { count, inSentence, weightText } from '../../logic/text'
+import { nextItem, openSession, openSet, recordsOf, viewOf, type View } from '../../logic/session'
+import { count, weightText } from '../../logic/text'
+import { kindOf } from '../../logic/timed'
 import type { Data, Item, Session } from '../../logic/types'
 import { clean } from '../../logic/units'
 import { minusWeight, plusWeight, roundWeight, warmUps } from '../../logic/weights'
-import { useNow } from '../hooks'
+import { nameOf, nextUpText, useFinish } from '../logging'
 import { go, goInstead } from '../nav'
 import { Ask } from '../parts/Ask'
 import { BarPicture, DumbbellPicture } from '../parts/BarPicture'
@@ -23,6 +23,9 @@ import { NumberPad } from '../parts/NumberPad'
 import { PageHead } from '../parts/PageHead'
 import { Sheet } from '../parts/Sheet'
 import { unlockSound } from '../sound'
+import { LogCardio } from './LogCardio'
+import { LogHold } from './LogHold'
+import { ExerciseList, NoteSheet, RestFull, RestStrip } from './LogParts'
 import { RepRow } from './RepRow'
 import { SetRows } from './SetRows'
 import './Log.css'
@@ -36,7 +39,9 @@ export function Log({ data }: { data: Data }) {
     if (missing && window.location.hash === '#/log') goInstead({ page: 'today' })
   }, [missing])
   if (missing) return null
-  return <LogItem key={item.id} data={data} session={session} item={item} />
+  const kind = kindOf(data.exercises.find((one) => one.id === item.exerciseId)!.equipment)
+  const Page = kind === 'cardio' ? LogCardio : kind === 'hold' ? LogHold : LogItem
+  return <Page key={item.id} data={data} session={session} item={item} />
 }
 
 type Open = 'weight' | 'reps' | 'list' | 'warm' | 'note' | null
@@ -51,6 +56,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
   const [undo, setUndo] = useState<Undo | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
   const locked = useRef(false)
+  const { finish, question } = useFinish(data, session)
 
   const view = picked ? openSet(saved, picked.index, picked.weight) : saved
   const { exercise, gear, unit, rows, low, weight } = view
@@ -69,10 +75,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
     return () => clearTimeout(timer)
   }, [flash])
 
-  const now = useNow(session.rest !== null)
   const rest = session.rest
-  const left = rest ? Math.min(rest.seconds, Math.max(0, Math.ceil((rest.endsAt - now) / 1000))) : 0
-  const share = rest ? Math.min(100, (left / rest.seconds) * 100) : 0
 
   const active = picked?.index ?? view.active
   const logging = active >= 0
@@ -112,31 +115,13 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
     await undoSet(undo)
   }
 
-  const changeRest = (seconds: number) => {
-    if (!rest) return
-    const length = Math.max(15, rest.seconds + seconds)
-    void setRest(session.id, { endsAt: rest.endsAt + seconds * 1000, seconds: length })
-  }
-
-  const finish = async () => {
-    const kept = await finishWorkout(session.id)
-    goInstead(kept ? { page: 'summary', id: session.id } : { page: 'today' })
-  }
-
   const minus = minusWeight(weight, gear)
   const plus = plusWeight(weight, gear)
   const warm = warmUps(weight, gear)
   const canWarm = !view.easy && !undo && !picked && view.last !== undefined && view.sets.length === 0 && warm.length > 0
   const nextView = next && viewOf(data, session, next)
   const restFor = restLabel(view, nextView?.exercise.name)
-  // Always about the next set to do, also while an earlier set is open to change it.
-  const nextUp = !view.done
-    ? `Next: set ${saved.active + 1}, ${inSentence(weightText(saved.weight, unit, gear.equipment))}` +
-      (view.last && !view.easy ? `, goal ${saved.rows[saved.active]!.goal}` : '')
-    : nextView
-      ? `Next: ${inSentence(nextView.exercise.name)}, ${inSentence(weightText(nextView.weight, unit, nextView.gear.equipment))}` +
-        (nextView.last && !nextView.easy ? `, goal ${nextView.rows[Math.max(0, nextView.active)]!.goal}` : '')
-      : ''
+  const nextUp = nextUpText(data, session, saved, next)
   const index = session.items.indexOf(item)
   const covered = full && rest !== null
 
@@ -145,7 +130,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
     ? { text: 'Finish exercise', act: () => go({ page: 'up', id: item.id }) }
     : next
       ? { text: `Next: ${nameOf(data, next)}`, act: () => void openItem(session.id, next.id) }
-      : { text: 'Finish workout', act: () => void finish() }
+      : { text: 'Finish workout', act: finish }
 
   return (
     <main className={view.easy ? 'log log-easy' : 'log'}>
@@ -181,20 +166,7 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
         </div>
 
         <div className="log-panel">
-          {left > 0 && (
-            <div className="rest">
-              <div className="rest-row">
-                <button type="button" className="rest-open" aria-label={`${restFor}, show the timer full screen`} onClick={() => setFull(true)}>
-                  <span className="rest-label"><span>{restFor}</span><Icon name="expand" size={16} /></span>
-                  <span className="rest-clock">{clock(left)}</span>
-                </button>
-                <button type="button" aria-label="15 seconds less" onClick={() => changeRest(-15)}>−15</button>
-                <button type="button" aria-label="15 seconds more" onClick={() => changeRest(15)}>+15</button>
-                <button type="button" onClick={() => void setRest(session.id, null)}>Skip</button>
-              </div>
-              <div className="rest-line"><div style={{ width: `${share}%` }} /></div>
-            </div>
-          )}
+          <RestStrip rest={rest} label={restFor} onOpen={() => setFull(true)} sessionId={session.id} />
 
           {logging ? (
             <>
@@ -264,33 +236,9 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
         )}
       </div>
 
-      {covered && left > 0 && (
-        <div className={share === 100 ? 'rest-full rest-full-whole' : 'rest-full'}>
-          <div className="rest-full-level" style={{ height: `${share}%` }} />
-          <div className="rest-full-inside">
-            <p>{restFor}</p>
-            <div className="rest-full-clock" role="timer" aria-label={`${clock(left)} left`}>
-              <span>{Math.floor(left / 60)}:</span>
-              <span>{String(left % 60).padStart(2, '0')}</span>
-            </div>
-            <p>{nextUp}</p>
-            <div className="rest-full-buttons">
-              <Button kind="dark" aria-label="15 seconds less" onClick={() => changeRest(-15)}>−15</Button>
-              <Button kind="dark" aria-label="15 seconds more" onClick={() => changeRest(15)}>+15</Button>
-              <Button kind="light" autoFocus onClick={() => setFull(false)}>Close</Button>
-            </div>
-          </div>
-        </div>
-      )}
-      {covered && left === 0 && (
-        <div className="rest-go">
-          <p role="status">Rest is over</p>
-          <p className="rest-go-word">Go</p>
-          <p>{nextUp}</p>
-          <Button kind="dark" autoFocus onClick={view.done ? moveOn.act : () => setFull(false)}>
-            {view.done ? moveOn.text : 'Log this set'}
-          </Button>
-        </div>
+      {full && (
+        <RestFull rest={rest} label={restFor} nextUp={nextUp} doneText={view.done ? moveOn.text : 'Log this set'}
+          onDone={view.done ? moveOn.act : undefined} sessionId={session.id} onClose={() => setFull(false)} />
       )}
 
       {open === 'weight' && (
@@ -307,8 +255,9 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
             void save(value)
           }} />
       )}
+      {question}
       {open === 'list' && (
-        <ExerciseList data={data} session={session} onClose={close} onFinish={() => void finish()} />
+        <ExerciseList data={data} session={session} onClose={close} onFinish={finish} />
       )}
       {open === 'warm' && (
         <Sheet label="Warm-up" onClose={close}>
@@ -351,8 +300,6 @@ function LogItem({ data, session, item }: { data: Data; session: Session; item: 
 /** The weight and reps after the colon stay on one line. */
 const keepTogether = (text: string) => text.replace(/: .*/, (end) => ': ' + end.slice(2).replaceAll(' ', '\u00a0'))
 
-const nameOf = (data: Data, item: Item) => data.exercises.find((one) => one.id === item.exerciseId)?.name ?? ''
-
 function warmLoad({ gear, unit }: View, weight: number): string {
   if (gear.equipment === 'dumbbell') return 'In each hand'
   if (gear.equipment !== 'barbell') return ''
@@ -387,71 +334,5 @@ function Load({ view: { gear, unit }, weight }: { view: View; weight: number }) 
       </div>
       <BarPicture plates={plates} unit={unit} />
     </div>
-  )
-}
-
-function ExerciseList({ data, session, onClose, onFinish }: {
-  data: Data
-  session: Session
-  onClose: () => void
-  onFinish: () => void
-}) {
-  const canMove = moveLater(data, session) !== null
-  return (
-    <Sheet label="All exercises in this workout" onClose={onClose}>
-      <h2>{session.name}</h2>
-      <div className="exercise-list">
-        {session.items.map((one) => {
-          const done = data.sets.filter((set) => set.itemId === one.id).length
-          const current = one.id === session.current
-          return (
-            <button key={one.id} type="button" aria-current={current || undefined} onClick={() => {
-              onClose()
-              void openItem(session.id, one.id)
-            }}>
-              <b>{nameOf(data, one)}</b>
-              <span>{done >= one.sets ? 'Done' : done > 0 || current ? `${done} of ${one.sets} sets` : 'Not started'}</span>
-            </button>
-          )
-        })}
-      </div>
-      {session.workoutId === null && (
-        <Button kind="dark" size="medium" className="button-plain" onClick={() => go({ page: 'library', target: { to: 'session' } })}>
-          Add exercise
-        </Button>
-      )}
-      <p className="sheet-note exercise-list-taken">Machine taken?</p>
-      <div className="exercise-list-pair">
-        <Button kind="dark" size="medium" className="button-plain" onClick={() => go({ page: 'library', target: { to: 'swap' } })}>
-          Swap exercise
-        </Button>
-        <Button kind="dark" size="medium" className="button-plain" disabled={!canMove} onClick={() => {
-          onClose()
-          void doItLater()
-        }}>
-          Do it later
-        </Button>
-      </div>
-      <Button kind="light" size="medium" className="button-plain exercise-list-finish" onClick={onFinish}>Finish workout</Button>
-    </Sheet>
-  )
-}
-
-function NoteSheet({ id, name, note, onClose }: { id: string; name: string; note: string; onClose: () => void }) {
-  const [text, setText] = useState(note)
-  const title = `Note for ${inSentence(name)}`
-  return (
-    <Sheet label={title} onClose={onClose}>
-      <h2>{title}</h2>
-      <p className="sheet-note">You’ll see it every time you do this exercise.</p>
-      <textarea className="field note-field" aria-label={title} rows={3} maxLength={200} value={text}
-        placeholder="Seat height, grip, anything to remember" onChange={(event) => setText(event.target.value)} />
-      <Button onClick={() => {
-        void saveNote(id, text.trim())
-        onClose()
-      }}>
-        Save note
-      </Button>
-    </Sheet>
   )
 }

@@ -1,5 +1,7 @@
 export type Unit = 'kg' | 'lb'
-export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'bodyweight'
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'bodyweight' | 'cardio' | 'hold'
+/** What makes cardio harder. Speed is km/h or mph. A level is only a number. */
+export type Effort = 'speed' | 'level' | 'none'
 export type Alert = 'sound' | 'vibrate' | 'off'
 
 /** One value for each unit, so switching between kg and lb loses nothing. */
@@ -26,8 +28,11 @@ export interface Exercise {
   id: string
   name: string
   equipment: Equipment
+  /** Only for cardio. */
+  effort?: Effort
   bar: PerUnit<number>
   step: PerUnit<number>
+  /** Reps. Seconds for holds, minutes for cardio. */
   low: number
   high: number
   /** Seconds, or null for the normal rest. */
@@ -102,6 +107,16 @@ export interface EasyWeek {
   end: string
 }
 
+/** A clock for a hold or cardio. It saves moments, not a counter, so it is right after the phone was locked. */
+export interface Clock {
+  /** Which set it is for. */
+  index: number
+  /** When it started or went on. Null while it is paused. A moment in the future means: get ready. */
+  startedAt: number | null
+  /** Milliseconds from before the last pause. */
+  before: number
+}
+
 /** One exercise inside a session. */
 export interface Item {
   id: string
@@ -119,6 +134,10 @@ export interface Item {
   stayed: boolean
   /** Which warm-ups are ticked. */
   warm: number[]
+  /** Runs or is paused. Missing when nothing is timed. */
+  clock?: Clock
+  /** Typed during cardio, in km or miles like `unit`. */
+  distance?: number
 }
 
 export interface Rest {
@@ -153,11 +172,30 @@ export interface SetRow {
   itemId: string
   exerciseId: string
   index: number
+  /** For cardio: the speed or level. */
   weight: number
+  /** For cardio: kg means km and km/h, lb means miles and mph. */
   unit: Unit
+  /** Reps, or seconds for holds and cardio. */
   reps: number
+  /** Only for cardio, when it was typed. */
+  distance?: number
   /** When it was first saved. Changing a set later keeps this. */
   at: number
+}
+
+export interface Supplement {
+  id: string
+  name: string
+  /** 09:00 */
+  time: string
+}
+
+/** Taken on this day. */
+export interface SupplementTick {
+  id: string
+  supplementId: string
+  day: string
 }
 
 export interface Data {
@@ -170,4 +208,6 @@ export interface Data {
   sessions: Session[]
   sets: SetRow[]
   easyWeeks: EasyWeek[]
+  supplements: Supplement[]
+  supplementTicks: SupplementTick[]
 }

@@ -38,7 +38,7 @@ describe('backup', () => {
   })
 
   it('refuses a backup from a newer app', () => {
-    expect(readBackup(changed((b) => { b.version = 3 }))).toBe('too-new')
+    expect(readBackup(changed((b) => { b.version = 4 }))).toBe('too-new')
   })
 
   it('says when a backup is cut off', () => {

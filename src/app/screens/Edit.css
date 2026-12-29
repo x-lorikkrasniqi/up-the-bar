@@ -198,7 +198,7 @@
   min-height: 46px;
 }
 
-.edit [aria-label^='Weight to add'] .choice {
+.edit [aria-label*=' to add'] .choice {
   height: 52px;
 }
 
@@ -229,4 +229,8 @@
   border-radius: 12px;
   font-size: 17px;
   font-weight: 600;
+}
+
+.edit-effort {
+  margin-top: 8px;
 }

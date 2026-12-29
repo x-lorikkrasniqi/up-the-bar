@@ -85,3 +85,13 @@
 .past-panel .button {
   margin-top: 6px;
 }
+
+.past-distance {
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+
+.past-distance b {
+  font-weight: 700;
+}

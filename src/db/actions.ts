@@ -8,7 +8,12 @@ import {
 import {
   hasSetsLeft, moveLater, newItem, openSession, planItems, type PastSet,
 } from '../logic/session'
-import type { Data, EasyWeek, Exercise, Item, Rest, Schedule, ScheduleKind, Session, SetRow, Settings, Unit, WorkoutExercise } from '../logic/types'
+import { tickId } from '../logic/supplements'
+import { GET_READY, kindOf } from '../logic/timed'
+import type {
+  Clock, Data, EasyWeek, Exercise, Item, Rest, Schedule, ScheduleKind, Session, SetRow, Settings, Supplement, Unit,
+  WorkoutExercise,
+} from '../logic/types'
 import { db } from './db'
 import { readAll, refresh } from './store'
 
@@ -113,7 +118,10 @@ export async function swapExercise(exerciseId: string) {
     if (session.items.some((item) => item.exerciseId === exerciseId)) return
     const old = session.items[index]!
     const done = data.sets.filter((set) => set.itemId === old.id).length
-    const item = { ...newItem(data, exercise, session.workoutId, old.base, exercise, session.easy), id: newId() }
+    // Cardio is one set, which says nothing about how many sets of a lift to do.
+    const wasCardio = data.exercises.find((one) => one.id === old.exerciseId)?.equipment === 'cardio'
+    const base = wasCardio ? 3 : old.base
+    const item = { ...newItem(data, exercise, session.workoutId, base, exercise, session.easy), id: newId() }
     const items = [...session.items]
     if (done > 0) items.splice(index, 1, { ...old, sets: done }, item)
     else items.splice(index, 1, item)
@@ -148,20 +156,38 @@ export async function setRest(sessionId: string, rest: Rest | null) {
   await db.sessions.update(sessionId, { rest })
 }
 
+/** Starts, pauses or goes on with a clock. The rest is over then. */
+export async function setClock(sessionId: string, itemId: string, clock: Clock | undefined) {
+  await db.transaction('rw', db.sessions, async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) return
+    const items = session.items.map((item) => (item.id === itemId ? { ...item, clock } : item))
+    await db.sessions.update(sessionId, { items, ...(clock && { rest: null }) })
+  })
+}
+
+/** A hold starts after the time to get ready. */
+export const startHold = (sessionId: string, itemId: string, index: number) =>
+  setClock(sessionId, itemId, { index, startedAt: Date.now() + GET_READY * 1000, before: 0 })
+
 /** What is needed to take back the last tap. */
 export interface Undo {
   set: SetRow
   old: SetRow | undefined
   item: Item
   rest: Rest | null
+  /** Cardio goes on where it was. */
+  clock?: Clock
 }
 
 /** Saves one set at once. Saving the same set twice only replaces it. */
 export async function saveSet(
   session: Session,
   item: Item,
-  values: { index: number; weight: number; unit: Unit; reps: number },
+  values: { index: number; weight: number; unit: Unit; reps: number; distance?: number },
+  /** 0 means no rest, like after cardio. */
   restSeconds: number,
+  keepClock = false,
 ): Promise<Undo | null> {
   return db.transaction('rw', db.sessions, db.sets, async () => {
     const id = `${item.id}:${values.index}`
@@ -176,23 +202,26 @@ export async function saveSet(
     if (!old) {
       const sets = await db.sets.where('sessionId').equals(now.id).toArray()
       const items = now.items.map((one) =>
-        one.id === item.id ? { ...one, weight: values.weight, unit: values.unit } : one,
+        one.id === item.id ? { ...one, weight: values.weight, unit: values.unit, clock: undefined } : one,
       )
-      const rest = hasSetsLeft(now.items, sets) ? { endsAt: at + restSeconds * 1000, seconds: restSeconds } : null
+      const rest = restSeconds > 0 && hasSetsLeft(now.items, sets) ? { endsAt: at + restSeconds * 1000, seconds: restSeconds } : null
       await db.sessions.update(now.id, { items, rest })
+    } else if (savedItem.clock) {
+      const items = now.items.map((one) => (one.id === item.id ? { ...one, clock: undefined } : one))
+      await db.sessions.update(now.id, { items })
     }
-    return { set, old, item: savedItem, rest: now.rest }
+    return { set, old, item: savedItem, rest: now.rest, ...(keepClock && { clock: savedItem.clock }) }
   })
 }
 
-export async function undoSet({ set, old, item, rest }: Undo) {
+export async function undoSet({ set, old, item, rest, clock }: Undo) {
   await db.transaction('rw', db.sessions, db.sets, async () => {
     if (old) await db.sets.put(old)
     else await db.sets.delete(set.id)
     const session = await db.sessions.get(set.sessionId)
     if (!session || old) return
     const items = session.items.map((one) =>
-      one.id === item.id ? { ...one, weight: item.weight, unit: item.unit } : one,
+      one.id === item.id ? { ...one, weight: item.weight, unit: item.unit, clock } : one,
     )
     await db.sessions.update(session.id, { items, rest })
   })
@@ -225,7 +254,14 @@ export async function ensureExercises(ids: string[]) {
 }
 
 export async function saveExercise(exercise: Exercise) {
-  await db.exercises.put(exercise)
+  await db.transaction('rw', db.exercises, db.workoutExercises, async () => {
+    const old = await db.exercises.get(exercise.id)
+    await db.exercises.put(exercise)
+    // 8 to 12 reps make no sense as minutes. This is only possible before the exercise was used.
+    if (!old || kindOf(old.equipment) === kindOf(exercise.equipment)) return
+    const sets = exercise.equipment === 'cardio' ? 1 : 3
+    await db.workoutExercises.where('exerciseId').equals(exercise.id).modify({ low: null, high: null, sets })
+  })
 }
 
 export async function saveNote(exerciseId: string, note: string) {
@@ -314,8 +350,9 @@ interface PastItem {
 const rowsOf = (sessionId: string, items: PastItem[], startedAt: number): SetRow[] => {
   let last = Math.max(startedAt, ...items.flatMap((item) => item.sets.map((set) => set.at ?? 0)))
   return items.flatMap(({ itemId, exerciseId, sets }) =>
-    sets.map(({ weight, unit, reps, at }, index) => ({
+    sets.map(({ weight, unit, reps, distance, at }, index) => ({
       id: `${itemId}:${index}`, sessionId, itemId, exerciseId, index, weight, unit, reps, at: at ?? ++last,
+      ...(distance && { distance }),
     })),
   )
 }
@@ -355,6 +392,25 @@ export async function deleteSession(id: string) {
     await db.sets.where('sessionId').equals(id).delete()
     await db.sessions.delete(id)
   })
+}
+
+// Supplements
+
+export async function saveSupplement(supplement: Supplement) {
+  await db.supplements.put(supplement)
+}
+
+export async function removeSupplement(id: string) {
+  await db.transaction('rw', db.supplements, db.supplementTicks, async () => {
+    await db.supplementTicks.where('supplementId').equals(id).delete()
+    await db.supplements.delete(id)
+  })
+}
+
+export async function setTaken(supplementId: string, day: string, taken: boolean) {
+  const id = tickId(supplementId, day)
+  if (taken) await db.supplementTicks.put({ id, supplementId, day })
+  else await db.supplementTicks.delete(id)
 }
 
 /** The end of the setup with a ready-made plan. */

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { compare } from '../../logic/coach'
+import { compareTimed, timesText } from '../../logic/coachTimed'
 import { addDays, daysBetween, fullDate } from '../../logic/dates'
 import { easyOn } from '../../logic/easy'
 import { count, repsText, weightText } from '../../logic/text'
 import { summaryOf, type Summary as Result } from '../../logic/session'
+import { amountsText, loadText } from '../../logic/timed'
 import type { Data, Session } from '../../logic/types'
 import { useToday } from '../hooks'
 import { go } from '../nav'
@@ -31,8 +33,9 @@ export function Summary({ data, sessionId }: { data: Data; sessionId: string }) 
               <p>{session.name}{easyDay}{summary.records > 0 && `, ${count(summary.records, 'new record')}`}</p>
               <div>
                 <span><b>{summary.minutes}</b>{summary.minutes === 1 ? 'minute' : 'minutes'}</span>
-                <span><b>{summary.sets}</b>{summary.sets === 1 ? 'set' : 'sets'}</span>
-                <span><b>{summary.lifted.toLocaleString('en-US')}</b>{unit} lifted</span>
+                {/* A workout with only cardio has none. */}
+                {summary.sets > 0 && <span><b>{summary.sets}</b>{summary.sets === 1 ? 'set' : 'sets'}</span>}
+                {summary.lifted > 0 && <span><b>{summary.lifted.toLocaleString('en-US')}</b>{unit} lifted</span>}
               </div>
             </header>
             {session.easy ? (
@@ -42,8 +45,21 @@ export function Summary({ data, sessionId }: { data: Data; sessionId: string }) 
                 <h2>Compared with last time</h2>
                 {summary.lines.map(({ view, next, working }) => {
                   const { equipment } = view.gear
-                  const result = compare(view, next.lastWeight)
                   const goals = view.rows.map((row) => next.goal(row.index))
+                  if (view.kind !== 'lift') {
+                    const result = compareTimed(view, next.lastWeight)
+                    const load = view.kind === 'hold' && working === 0 ? '' : loadText(working, unit, view.gear)
+                    const then = next.up ? `${loadText(next.weight, unit, view.gear)} for ` : ''
+                    return (
+                      <div key={view.exercise.id} className="summary-line">
+                        <b>{view.exercise.name}</b>
+                        <b className={result.better ? 'better' : 'not-better'}>{result.short}</b>
+                        <span>{view.kind === 'cardio' ? `${timesText(view)}${load && ` at ${load}`}` : `${load && `${load}: `}${timesText(view)}`}</span>
+                        <span>Next: {then}{amountsText(goals, equipment)}</span>
+                      </div>
+                    )
+                  }
+                  const result = compare(view, next.lastWeight)
                   return (
                     <div key={view.exercise.id} className="summary-line">
                       <b>{view.exercise.name}</b>
@@ -79,14 +95,16 @@ function EasyList({ data, session, summary }: { data: Data; session: Session; su
         const { equipment } = view.gear
         /** Bodyweight exercises without extra weight show only reps. */
         const at = (weight: number, after: string) =>
-          equipment === 'bodyweight' && weight === 0 ? '' : weightText(weight, view.unit, equipment) + after
+          (equipment === 'bodyweight' || equipment === 'hold') && weight === 0 || view.gear.effort === 'none'
+            ? ''
+            : loadText(weight, view.unit, view.gear) + after
         const { next, normal } = view
         const goals = normal && next ? Array.from({ length: normal.sets }, (_, i) => next.goal(i)) : []
         return (
           <div key={view.exercise.id} className="summary-line">
             <b>{view.exercise.name}</b>
-            <b>{at(working, ': ')}{repsText(view.sets.map((set) => set.reps))}</b>
-            {normal && <span>{isOn ? 'Next week' : 'Next'}: {at(normal.weight, ' for ')}{repsText(goals)}</span>}
+            <b>{at(working, ': ')}{amountsText(view.sets.map((set) => set.reps), equipment)}</b>
+            {normal && <span>{isOn ? 'Next week' : 'Next'}: {at(normal.weight, ' for ')}{amountsText(goals, equipment)}</span>}
           </div>
         )
       })}
