@@ -823,6 +823,56 @@ footer a {
   align-items: center;
 }
 
+/* Back to top */
+
+.to-top {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Hidden also takes it away from the keyboard and screen readers. */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+.to-top.on {
+  visibility: visible;
+  opacity: 1;
+}
+
+.to-top svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.to-top circle {
+  stroke: var(--line);
+}
+
+.to-top .to-top-ring {
+  stroke: var(--mint);
+  stroke-linecap: butt;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
 .lost {
   min-height: 100vh;
   display: flex;
@@ -847,6 +897,11 @@ footer a {
 }
 
 @media (max-width: 1290px) {
+  /* Room for the button at the end of the page. On a wider screen it is next to the text. */
+  footer.wrap {
+    padding-right: calc(76px + env(safe-area-inset-right));
+  }
+
   .kinds {
     margin-inline: calc(-1 * max(5vw, 20px));
     padding-inline: max(5vw, 20px);

@@ -89,9 +89,17 @@ describe('the app next to the website', () => {
     expect(page).not.toContain('site-')
   })
 
+  it('runs only its own scripts, so Cloudflare cannot add one', async () => {
+    expect(await read('_headers')).toMatch(/^\/\*\n {2}Content-Security-Policy: script-src 'self'$/m)
+    // The rule also blocks scripts inside a page, so no page may need one.
+    for (const file of ['index.html', 'app/index.html', '404.html']) {
+      expect(await read(file)).not.toMatch(/<script(?![^>]*\ssrc="\/assets\/)|\son\w+="/)
+    }
+  })
+
   it('never lets a phone keep an old file, or remember a missing one', async () => {
     const rules = await read('_headers')
-    expect(rules.match(/^\/\S*/gm)).toEqual(['/'])
+    expect(rules.match(/^\/\S*/gm)).toEqual(['/*', '/'])
     expect(rules).not.toMatch(/^\s+Cache-Control/im)
   })
 })
