@@ -20,6 +20,7 @@ export default defineConfig([
   {
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
-    languageOptions: { globals: globals.node },
+    // The scripts also run code inside a page.
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ])

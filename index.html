@@ -3,17 +3,242 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="A free workout app for progressive overload." />
+    <title>Up the Bar: a free workout app that tells you what to beat</title>
+    <meta name="description" content="Up the Bar is a free workout app that remembers what you lifted and tells you what to beat today. No account, works offline." />
     <meta name="theme-color" content="#000000" />
-    <title>Up the Bar</title>
+    <link rel="canonical" href="https://upthebar.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Up the Bar" />
+    <meta property="og:url" content="https://upthebar.app/" />
+    <meta property="og:title" content="Up the kilos." />
+    <meta property="og:description" content="A free workout app that remembers what you lifted and tells you what to beat today." />
+    <meta property="og:image" content="https://upthebar.app/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Up the kilos. A phone with the Up the Bar app in front of a mint weight plate." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/site/site.css" />
+    <!-- Only the scroll effects. Everything else works without it. -->
+    <script type="module" src="/src/site/site.ts"></script>
   </head>
   <body>
-    <main>
-      <h1>Up the Bar</h1>
-      <p>Up the kilos.</p>
-      <a href="/app/">Open the app</a>
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="wrap top">
+      <a class="logo" href="/"><svg width="38" height="38" viewBox="60 60 392 392" aria-hidden="true"><circle cx="256" cy="256" r="196" fill="var(--mint)" /><circle cx="256" cy="256" r="108" fill="none" stroke="var(--on-light)" stroke-width="44" stroke-linecap="round" stroke-dasharray="150 189.3" transform="rotate(-39.8 256 256)" /><circle cx="256" cy="256" r="166" fill="none" stroke="var(--on-light)" stroke-width="10" /><circle cx="256" cy="256" r="38" fill="var(--on-light)" /></svg>Up the Bar</a>
+      <nav aria-label="On this page">
+        <a href="#how">How it works</a>
+        <a href="#plans">Plans</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="go go-small" href="/app/">Open the app</a>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div class="hero-text">
+          <h1>Up the kilos.</h1>
+          <p>A little more every time. Up the Bar is a free workout app that remembers what you lifted and tells you what to beat today.</p>
+          <div>
+            <a class="go go-mint" href="/app/">Open the app</a>
+            <a class="hero-install" href="#install">Put it on your phone</a>
+          </div>
+        </div>
+        <div class="hero-phone">
+          <div class="hero-plate" data-roll="0.12"><svg width="620" height="620" viewBox="60 60 392 392" aria-hidden="true"><circle cx="256" cy="256" r="196" fill="var(--mint)" /><circle cx="256" cy="256" r="108" fill="none" stroke="var(--on-light)" stroke-width="44" stroke-linecap="round" stroke-dasharray="150 189.3" transform="rotate(-39.8 256 256)" /><circle cx="256" cy="256" r="166" fill="none" stroke="var(--on-light)" stroke-width="10" /><circle cx="256" cy="256" r="38" fill="var(--on-light)" /></svg></div>
+          <div data-move="-0.12"><div class="phone phone-big"><img src="/src/site/screens/log-390.webp" srcset="/src/site/screens/log-390.webp 390w, /src/site/screens/log-780.webp 780w" sizes="(max-width: 388px) 85vw, 330px" width="390" height="844" alt="Up the Bar on a phone: bench press, with last time next to today" fetchpriority="high" /></div></div>
+        </div>
+      </section>
+
+      <section id="how" class="bar">
+        <div class="bar-stage">
+          <h2 class="wrap">Add reps first. Then add weight.</h2>
+          <p class="bar-number" aria-hidden="true"><span>62.5</span><small>kg</small></p>
+          <div class="bar-picture" aria-hidden="true">
+            <i class="bar-end"></i><i class="plate plate-small plate-1"></i><i class="plate plate-small plate-2"></i><i class="plate"></i><i class="bar-stop"></i>
+            <i class="bar-middle"></i>
+            <i class="bar-stop"></i><i class="plate"></i><i class="plate plate-small plate-2"></i><i class="plate plate-small plate-1"></i><i class="bar-end bar-end-right"></i>
+          </div>
+          <ol class="wrap bar-steps">
+          <li data-kg="60">
+            <span class="bar-week"><span>Bench press</span> <b>Week 1</b></span>
+            <span class="bar-reps"><span>Reps in 3 sets</span> <b><span class="bar-kg">60 kg × </span>8, 8, 8</b></span>
+            <span class="bar-say">Start at the bottom of your range.</span>
+          </li>
+          <li data-kg="60">
+            <span class="bar-week"><span>Bench press</span> <b>Week 4</b></span>
+            <span class="bar-reps"><span>Reps in 3 sets</span> <b><span class="bar-kg">60 kg × </span>12, 12, 12</b></span>
+            <span class="bar-say">Same weight, more reps. You’ve reached the top.</span>
+          </li>
+          <li data-kg="62.5">
+            <span class="bar-week"><span>Bench press</span> <b>Week 5</b></span>
+            <span class="bar-reps"><span>Reps in 3 sets</span> <b><span class="bar-kg">62.5 kg × </span>8, 8, 8</b></span>
+            <span class="bar-say">A little heavier, and back to 8.</span>
+          </li>
+          <li data-kg="65">
+            <span class="bar-week"><span>Bench press</span> <b>Week 9</b></span>
+            <span class="bar-reps"><span>Reps in 3 sets</span> <b><span class="bar-kg">65 kg × </span>8, 8, 8</b></span>
+            <span class="bar-say">Then you do it again.</span>
+          </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="wrap story-wrap">
+        <h2>Built for the gym, not the sofa.</h2>
+        <div class="story">
+        <div class="story-step">
+          <div class="phone"><img src="/src/site/screens/log-390.webp" srcset="/src/site/screens/log-390.webp 390w, /src/site/screens/log-780.webp 780w" sizes="(min-width: 901px) 290px, 250px" width="390" height="844" alt="Bench press in the app, with last time next to today" loading="lazy" decoding="async" /></div>
+          <div>
+            <h3>See what you did last time</h3>
+            <p>Your last numbers sit next to today’s. The app has already worked out what to aim for.</p>
+          </div>
+        </div>
+        <div class="story-step">
+          <div class="phone"><img src="/src/site/screens/undo-390.webp" srcset="/src/site/screens/undo-390.webp 390w, /src/site/screens/undo-780.webp 780w" sizes="(min-width: 901px) 290px, 250px" width="390" height="844" alt="A saved set with an Undo button" loading="lazy" decoding="async" /></div>
+          <div>
+            <h3>Tap your reps. That’s it.</h3>
+            <p>One tap saves the set. Wrong button? Undo is right there.</p>
+          </div>
+        </div>
+        <div class="story-step">
+          <div class="phone"><img src="/src/site/screens/rest-390.webp" srcset="/src/site/screens/rest-390.webp 390w, /src/site/screens/rest-780.webp 780w" sizes="(min-width: 901px) 290px, 250px" width="390" height="844" alt="The rest timer on the whole screen" loading="lazy" decoding="async" /></div>
+          <div>
+            <h3>Rest, and read it from the floor</h3>
+            <p>The timer starts by itself. Put your phone down and still see it.</p>
+          </div>
+        </div>
+        <div class="story-step">
+          <div class="phone"><img src="/src/site/screens/record-390.webp" srcset="/src/site/screens/record-390.webp 390w, /src/site/screens/record-780.webp 780w" sizes="(min-width: 901px) 290px, 250px" width="390" height="844" alt="The new record screen" loading="lazy" decoding="async" /></div>
+          <div>
+            <h3>Know when you’ve won</h3>
+            <p>Beat your best and the whole screen tells you.</p>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section id="plans" class="panel">
+        <div class="wrap two plans">
+          <div class="plans-phones">
+            <div class="plans-first" data-move="0.05"><div class="phone"><img src="/src/site/screens/plan-390.webp" srcset="/src/site/screens/plan-390.webp 390w, /src/site/screens/plan-780.webp 780w" sizes="250px" width="390" height="844" alt="The plan with a week and a calendar" loading="lazy" decoding="async" /></div></div>
+            <div class="plans-second" data-move="-0.07"><div class="phone"><img src="/src/site/screens/missed-390.webp" srcset="/src/site/screens/missed-390.webp 390w, /src/site/screens/missed-780.webp 780w" sizes="250px" width="390" height="844" alt="Home, offering a new day for a missed workout" loading="lazy" decoding="async" /></div></div>
+          </div>
+          <div>
+            <h2>Miss a day. Keep the plan.</h2>
+            <p class="text">Pick a ready-made plan or build your own, on fixed days or whenever you can. If you miss one, the app finds a new day for it.</p>
+            <ul>
+              <li>Full body <span>3 days</span></li>
+              <li>Upper / lower <span>4 days</span></li>
+              <li>One muscle a day <span>5 days</span></li>
+              <li>Push / pull / legs <span>6 days</span></li>
+              <li>Your own <span>Any days</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap kinds-wrap">
+        <h2>Not only for barbells.</h2>
+        <div class="kinds" tabindex="0" role="region" aria-label="Cardio, planks, bodyweight and dumbbells">
+          <div>
+            <div data-move="0.05"><div class="phone"><img src="/src/site/screens/cardio-390.webp" srcset="/src/site/screens/cardio-390.webp 390w, /src/site/screens/cardio-780.webp 780w" sizes="248px" width="390" height="844" alt="The treadmill screen with a clock and speed" loading="lazy" decoding="async" /></div></div>
+            <h3>Cardio</h3>
+            <p>A minute more, or a bit faster.</p>
+          </div>
+          <div>
+            <div data-move="-0.05"><div class="phone"><img src="/src/site/screens/plank-390.webp" srcset="/src/site/screens/plank-390.webp 390w, /src/site/screens/plank-780.webp 780w" sizes="248px" width="390" height="844" alt="The plank timer at a new record" loading="lazy" decoding="async" /></div></div>
+            <h3>Planks</h3>
+            <p>Watch the seconds pass last time.</p>
+          </div>
+          <div>
+            <div data-move="0.05"><div class="phone"><img src="/src/site/screens/pull-ups-390.webp" srcset="/src/site/screens/pull-ups-390.webp 390w, /src/site/screens/pull-ups-780.webp 780w" sizes="248px" width="390" height="844" alt="The pull-ups screen" loading="lazy" decoding="async" /></div></div>
+            <h3>Bodyweight</h3>
+            <p>Pull-ups and dips count too.</p>
+          </div>
+          <div>
+            <div data-move="-0.05"><div class="phone"><img src="/src/site/screens/dumbbells-390.webp" srcset="/src/site/screens/dumbbells-390.webp 390w, /src/site/screens/dumbbells-780.webp 780w" sizes="248px" width="390" height="844" alt="The dumbbell press screen" loading="lazy" decoding="async" /></div></div>
+            <h3>Dumbbells</h3>
+            <p>The weight in each hand, clearly.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap line">
+        <h2>Watch the line go up.</h2>
+        <p class="text">Every exercise gets one simple chart and its records. This example shows seven weeks of bench press.</p>
+        <svg viewBox="0 0 1200 360" role="img" aria-label="Example chart: estimated bench press max rising from 63.3 to 80 kilos in seven weeks">
+          <path d="M10 309 L101 254 L191 200 L282 257 L373 200 L464 144 L554 176 L645 116 L736 87 L826 123 L917 61 L1008 30 L1098 103 L1189 38" />
+          <path class="line-now" pathLength="1" d="M10 309 L101 254 L191 200 L282 257 L373 200 L464 144 L554 176 L645 116 L736 87 L826 123 L917 61 L1008 30 L1098 103 L1189 38" />
+        </svg>
+        <div class="line-ends">
+          <p><b>63.3 kg</b> 9 November</p>
+          <p><b>80 kg</b> 24 December</p>
+        </div>
+      </section>
+
+      <section class="wrap trust">
+        <div>
+          <h2>Free</h2>
+          <p class="text">No subscription and nothing to unlock.</p>
+        </div>
+        <div>
+          <h2>No account</h2>
+          <p class="text">Open it and start. No email, no password.</p>
+        </div>
+        <div>
+          <h2>Works offline</h2>
+          <p class="text">Basement gym with no signal? It still works.</p>
+        </div>
+        <div>
+          <h2>Yours</h2>
+          <p class="text">Your workouts stay on your phone. Save a backup file whenever you like.</p>
+        </div>
+      </section>
+
+      <section id="install" class="panel">
+        <div class="wrap install">
+          <h2>On your phone in a minute.</h2>
+          <p class="text">No app store needed. Up the Bar opens from your home screen like any other app.</p>
+          <div class="two">
+            <div>
+              <h3>iPhone</h3>
+              <ol>
+                <li><span>In Safari, <a href="/app/">open the app</a>.</span></li>
+                <li><span>Tap the Share button. Can’t see it? Tap the three dots first.</span></li>
+                <li><span>Choose “Add to Home Screen”.</span></li>
+                <li><span>Tap Add. Done.</span></li>
+              </ol>
+            </div>
+            <div>
+              <h3>Android</h3>
+              <ol>
+                <li><span>In Chrome, <a href="/app/">open the app</a>.</span></li>
+                <li><span>Tap the menu with three dots.</span></li>
+                <li><span>Choose “Add to Home screen” or “Install app”.</span></li>
+                <li><span>Tap Install. Done.</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="last">
+        <div class="wrap">
+          <h2>Go get one more.</h2>
+          <a class="go go-black" href="/app/">Open the app</a>
+        </div>
+      </section>
     </main>
+
+    <footer class="wrap">
+      <span>Up the Bar, a free workout app</span>
+      <!-- Without this, Cloudflare can hide the address behind a script. -->
+      <!--email_off-->
+      <span>Questions? <a href="mailto:hello@upthebar.app">hello@upthebar.app</a></span>
+      <!--/email_off-->
+    </footer>
   </body>
 </html>

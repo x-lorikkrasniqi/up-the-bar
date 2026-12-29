@@ -31,6 +31,13 @@
   --plate-lb-5: #e5533f;
   --plate-lb-2-5: #dfe6e6;
 
+  /* The website: phone frames, and plates that stand out on mint. */
+  --phone: #2b3130;
+  --phone-edge: #4a5250;
+  --plate-site-20: #2f66c4;
+  --plate-site-2-5: #d8432f;
+  --plate-site-1-25: #ffffff;
+
   --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
   --column: 430px;
   --safe-top: env(safe-area-inset-top, 0px);

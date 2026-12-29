@@ -1,36 +1,941 @@
-@import '../styles/base.css';
+@import '../styles/tokens.css';
 
-main {
-  min-height: 100dvh;
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+/* Only the Latin letters. The app needs more of them, because people type names there. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
 }
 
-h1 {
-  font-size: 34px;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  color: var(--text);
+  color-scheme: dark;
+  font: 400 18px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* The big plate is wider than a phone. Not on the body, because then the page could still move sideways. */
+main {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: var(--mint);
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+.story h3 {
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(44px, 6.6vw, 96px);
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.text {
+  max-width: 34em;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--muted-on-panel);
+}
+
+.panel {
+  background: var(--panel);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 9;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--on-light);
+  transform: translateY(-80px);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* The buttons that open the app */
+
+.go {
+  flex: none;
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.go,
+.go:hover {
+  background: var(--text);
+  color: var(--on-light);
+}
+
+.go.go-mint {
+  background: var(--mint);
+}
+
+.go.go-black {
+  min-height: 72px;
+  margin-top: 48px;
+  padding: 0 36px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 22px;
+}
+
+.go.go-small {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 17px;
+}
+
+/* A phone with a picture of the app */
+
+.phone {
+  flex: none;
+  box-sizing: content-box;
+  width: 250px;
+  border: 9px solid var(--phone);
+  border-radius: 38px;
+  background: var(--background);
+  box-shadow: 0 0 0 2px var(--phone-edge);
+  overflow: hidden;
+}
+
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 20 px on both sides, and the frame. */
+.phone.phone-big {
+  width: min(330px, 100vw - 58px);
+  border-radius: 50px;
+}
+
+/* The top of the page */
+
+.top {
+  min-height: 88px;
+  padding-top: env(safe-area-inset-top);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logo {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logo svg {
+  flex: none;
+}
+
+.top nav {
+  margin-left: auto;
+  display: flex;
+  gap: 30px;
+  font-weight: 600;
+}
+
+.top nav a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.hero {
+  min-height: 740px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  font-size: clamp(62px, 9.6vw, 142px);
+  line-height: 1.02;
+}
+
+.hero p {
+  max-width: 21em;
+  margin-top: 30px;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--muted-on-panel);
+}
+
+.hero-text > div {
+  margin-top: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.hero-install {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+}
+
+.hero-phone {
+  position: relative;
+  width: fit-content;
+}
+
+.hero-plate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+}
+
+.hero-phone > :last-child {
+  position: relative;
+}
+
+/* Reps first, then weight */
+
+.bar {
+  margin-top: 90px;
+  background: var(--mint);
+  color: var(--on-light);
+}
+
+.bar-stage {
+  padding: 48px 0 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  overflow: hidden;
+}
+
+.bar h2 {
+  font-size: clamp(38px, 5vw, 72px);
+}
+
+.bar-number {
+  font-size: clamp(110px, 21vw, 250px);
+  line-height: 0.8;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bar-number small {
+  margin-left: 0.15em;
+  font-size: 0.24em;
+  letter-spacing: 0;
+}
+
+.bar-picture {
+  height: clamp(130px, 22vw, 250px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bar-end {
+  flex: 1;
+  height: 30px;
+  border-radius: 0 8px 8px 0;
+  background: var(--on-light);
+}
+
+.bar-end-right {
+  border-radius: 8px 0 0 8px;
+}
+
+.bar-middle {
+  flex: 2.4;
+  height: 16px;
+  margin: 0 -5px;
+  background: var(--on-light);
+}
+
+.bar-stop {
+  width: 14px;
+  height: clamp(44px, 9vw, 74px);
+  border-radius: 5px;
+  background: var(--on-light);
+}
+
+.plate {
+  flex: none;
+  box-sizing: content-box;
+  width: 34px;
+  height: min(236px, 31.9vw);
+  border: 4px solid var(--on-light);
+  border-radius: 9px;
+  background: var(--plate-site-20);
+}
+
+.plate-1 {
+  width: 20px;
+  height: min(96px, 13vw);
+  background: var(--plate-site-1-25);
+}
+
+.plate-2 {
+  width: 24px;
+  height: min(128px, 17.3vw);
+  background: var(--plate-site-2-5);
+}
+
+/* 62.5 kg is also what the page shows without the scroll effects. */
+.plate-2,
+.bar[data-kg='60'] .plate-1,
+.bar[data-kg='65'] .plate-1 {
+  display: none;
+}
+
+.bar[data-kg='65'] .plate-2 {
+  display: block;
+}
+
+.bar-steps {
+  display: grid;
+}
+
+.bar-steps li {
+  padding: 14px 0;
+  border-top: 2px solid var(--on-light);
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 2fr;
+  gap: 4px 24px;
+  align-items: baseline;
+}
+
+/* Every week is on the page. These words are for the big version, which shows one week at a time. */
+.bar-week span,
+.bar-reps > span {
+  display: none;
+}
+
+.bar-steps b {
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.bar-kg,
+.bar-kg span {
+  display: inline;
+}
+
+.bar-say {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.motion .bar {
+  height: 220vh;
+}
+
+.motion .bar-stage {
+  position: sticky;
+  top: 0;
+  height: max(620px, 100vh);
+  /* Follows the bars of a phone browser. */
+  height: max(620px, 100svh);
+  gap: 0;
+}
+
+.motion .bar-number {
+  font-size: clamp(110px, 21vw, clamp(170px, 29vh, 290px));
+}
+
+.motion .bar-steps li {
+  grid-area: 1 / 1;
+  padding: 0;
+  border: 0;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 24px;
+  align-items: end;
+  visibility: hidden;
+}
+
+.motion .bar-steps .on {
+  visibility: visible;
+}
+
+.motion .bar-week span,
+.motion .bar-reps > span {
+  display: block;
+  font-weight: 600;
+}
+
+.motion .bar-steps .bar-kg {
+  display: none;
+}
+
+.motion .bar-steps b {
+  font-size: 32px;
+}
+
+.motion .bar-say {
+  font-size: 24px;
+}
+
+.motion .plate-small {
+  animation: plate-left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.motion .bar-stop ~ .bar-stop ~ .plate-small {
+  animation-name: plate-right;
+}
+
+@keyframes plate-left {
+  from {
+    transform: translateX(-46vw);
+  }
+}
+
+@keyframes plate-right {
+  from {
+    transform: translateX(46vw);
+  }
+}
+
+/* Built for the gym */
+
+.story-wrap {
+  padding-block: 110px 20px;
+}
+
+.story {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 48px;
+}
+
+.story-step {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.story h3 {
+  font-size: 36px;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.story p {
+  margin-top: 14px;
+  line-height: 1.45;
+  color: var(--muted-on-panel);
+}
+
+/* On a wide screen, the phone stays and the picture changes. All pictures share one place in the grid. */
+@media (min-width: 901px) and (min-height: 621px) {
+  .motion .story {
+    position: relative;
+    margin-top: 0;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 0 64px;
+  }
+
+  .motion .story-step {
+    display: contents;
+  }
+
+  .motion .story-step > div:last-child {
+    grid-column: 1;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0.28;
+    transition: opacity 0.3s;
+  }
+
+  .motion .story-step.on > div:last-child {
+    opacity: 1;
+  }
+
+  .motion .story .phone {
+    grid-area: 1 / 2 / 5 / 3;
+    position: sticky;
+    top: max(16px, calc((100vh - 628px) / 2));
+    align-self: start;
+    justify-self: end;
+    width: 290px;
+    border-radius: 44px;
+    opacity: 0;
+    transform: translateY(60px);
+    transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .motion .story .before .phone {
+    transform: translateY(-40px);
+  }
+
+  .motion .story .on .phone {
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion .story h3 {
+    font-size: clamp(36px, 4.6vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .motion .story p {
+    max-width: 34em;
+    margin-top: 18px;
+    font-size: 20px;
+  }
+}
+
+/* Plans */
+
+#plans {
+  margin-top: 80px;
+}
+
+.plans {
+  padding-block: 90px;
+  align-items: center;
+}
+
+.plans-phones {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.plans-second {
+  padding-top: 70px;
+}
+
+.plans h2 {
+  font-size: clamp(44px, 5.4vw, 78px);
+}
+
+.plans .text {
+  margin-top: 24px;
+}
+
+.plans ul {
+  margin-top: 30px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.plans li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.plans li span {
+  font-weight: 500;
+  color: var(--muted-on-panel);
+}
+
+/* Not only for barbells */
+
+.kinds-wrap {
+  padding-block: 120px 60px;
+}
+
+.kinds {
+  margin-top: 76px;
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.kinds > div {
+  flex: none;
+  width: 266px;
+}
+
+.kinds .phone {
+  width: 248px;
+}
+
+.kinds h3 {
+  margin-top: 34px;
+  font-size: 26px;
   line-height: 1.1;
   font-weight: 800;
   font-stretch: 112%;
 }
 
-p {
-  margin: 8px 0 28px;
-  color: var(--muted);
+.kinds p {
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--muted-on-panel);
 }
 
-main a {
-  height: 56px;
-  padding: 0 28px;
-  border-radius: 14px;
+/* The line */
+
+.line {
+  padding-block: 60px 90px;
+}
+
+.line .text {
+  margin-top: 22px;
+}
+
+.line svg {
+  display: block;
+  width: 100%;
+  margin-top: 44px;
+  overflow: visible;
+}
+
+.line path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line .line-now {
+  stroke: var(--mint);
+  stroke-dasharray: 1 1;
+}
+
+.line-ends {
+  margin-top: 26px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 20px;
+}
+
+.line-ends b {
+  display: block;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.line-ends p:last-child {
+  text-align: right;
+}
+
+.line-ends p:last-child b {
+  color: var(--mint);
+}
+
+/* Free, no account, offline, yours */
+
+.trust {
+  padding-bottom: 90px;
+}
+
+.trust > div {
+  padding: 26px 0;
+  border-top: 2px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.trust h2 {
+  font-size: clamp(44px, 6vw, 84px);
+}
+
+/* Install */
+
+.install {
+  padding-block: 90px;
+}
+
+.install > .text {
+  margin: 22px 0 48px;
+}
+
+.install h3 {
+  margin-bottom: 14px;
+  font-size: 32px;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.install ol {
+  counter-reset: step;
+}
+
+.install li {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-size: 20px;
+  counter-increment: step;
+}
+
+.install li::before {
+  content: counter(step);
+  flex: none;
+  width: 26px;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--mint);
+}
+
+.install a {
+  font-weight: 700;
+}
+
+/* The end */
+
+.last {
   background: var(--mint);
   color: var(--on-light);
+}
+
+.last .wrap {
+  padding-block: 90px 80px;
+}
+
+.last h2 {
+  font-size: clamp(76px, 15vw, 216px);
+  line-height: 0.84;
+}
+
+footer {
+  padding-block: 20px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  font-size: 16px;
+  color: var(--muted-on-panel);
+}
+
+footer span {
+  min-height: 48px;
   display: flex;
   align-items: center;
-  font-size: 19px;
-  font-weight: 800;
-  text-decoration: none;
+  gap: 0.3em;
+}
+
+footer a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.lost {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+}
+
+.lost h1 {
+  font-size: clamp(44px, 9vw, 96px);
+}
+
+@media (max-width: 1120px) and (min-width: 901px) {
+  .plans-first {
+    display: none;
+  }
+
+  .plans-second {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 1290px) {
+  .kinds {
+    margin-inline: calc(-1 * max(5vw, 20px));
+    padding-inline: max(5vw, 20px);
+    padding-block: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .kinds::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .two,
+  .story,
+  .trust > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top nav {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 36px;
+    gap: 40px;
+  }
+
+  .hero-phone {
+    justify-self: center;
+  }
+
+  .two {
+    gap: 44px;
+  }
+
+  .trust > div {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .story-step {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .plans-first {
+    display: none;
+  }
+
+  .plans-second {
+    padding-top: 0;
+  }
+
+  .bar-steps li,
+  .motion .bar-steps li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .motion .bar-steps li {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .top {
+    gap: 12px;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

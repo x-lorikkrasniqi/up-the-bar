@@ -1,0 +1,10 @@
+# Read by Cloudflare. The file itself is not online.
+
+# No long cache times here. They would also count for a 404, so a phone that asks for a new file
+# in the middle of a deploy could remember for a year that it is missing.
+
+# The website may only load its own files. This also blocks trackers that someone turns on by accident.
+/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
