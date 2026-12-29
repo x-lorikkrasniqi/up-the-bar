@@ -217,7 +217,7 @@ function NextUp({ view, small: smaller }: { view: View; small: boolean }) {
   }
   const text = weightText(view.weight, view.unit, view.gear.equipment)
   const isBody = view.gear.equipment === 'bodyweight'
-  const small = smaller || String(view.weight).length > 3 || view.rows.length > 3 || view.easy
+  const small = smaller || String(view.weight).length > 2 || view.rows.length > 3 || view.easy
   return (
     <div className="next">
       {isBody ? (
